@@ -1,0 +1,14 @@
+learnable tags: 523; words with candidates: 2140
+training rows: 1548996  (positives: 63067)
+dev threshold sweep:
+  0.1: P=0.160 R=0.146 F0.5=0.157
+  0.15: P=0.229 R=0.138 F0.5=0.202
+  0.2: P=0.286 R=0.128 F0.5=0.230
+  0.25: P=0.325 R=0.116 F0.5=0.239
+  0.3: P=0.357 R=0.103 F0.5=0.240
+  0.35: P=0.373 R=0.090 F0.5=0.229
+  0.4: P=0.372 R=0.076 F0.5=0.210
+  0.5: P=0.358 R=0.051 F0.5=0.163
+  0.6: P=0.317 R=0.031 F0.5=0.111
+chosen threshold: 0.3
+saved models to /home/claude/linguabuddy/models

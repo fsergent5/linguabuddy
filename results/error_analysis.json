@@ -1,0 +1,180 @@
+{
+  "replace_other": {
+    "gold": 5289,
+    "predicted": 989,
+    "correct": 417,
+    "precision": 0.422,
+    "recall": 0.079,
+    "sample_false_positives": [
+      "Yo estaba -> Estaba",
+      "Ella tenía -> Tenía",
+      "Ella caminó -> Caminó",
+      "tan -> muy"
+    ]
+  },
+  "accent": {
+    "gold": 867,
+    "predicted": 604,
+    "correct": 372,
+    "precision": 0.616,
+    "recall": 0.429,
+    "sample_false_positives": [
+      "dia -> día",
+      "mas -> más",
+      "sólo -> solo",
+      "sólo -> solo"
+    ]
+  },
+  "insert_other": {
+    "gold": 541,
+    "predicted": 5,
+    "correct": 3,
+    "precision": 0.6,
+    "recall": 0.006,
+    "sample_false_positives": [
+      "∅ -> al",
+      "∅ -> al"
+    ]
+  },
+  "delete_other": {
+    "gold": 521,
+    "predicted": 252,
+    "correct": 7,
+    "precision": 0.028,
+    "recall": 0.013,
+    "sample_false_positives": [
+      "PLACE -> ∅",
+      "ella se -> ∅",
+      "PLACE -> ∅",
+      "* PLACE -> ∅"
+    ]
+  },
+  "pronoun_drop": {
+    "gold": 339,
+    "predicted": 706,
+    "correct": 221,
+    "precision": 0.313,
+    "recall": 0.652,
+    "sample_false_positives": [
+      "ella -> ∅",
+      "ella -> ∅",
+      "yo -> ∅",
+      "ellas -> ∅"
+    ]
+  },
+  "comma": {
+    "gold": 292,
+    "predicted": 138,
+    "correct": 76,
+    "precision": 0.551,
+    "recall": 0.26,
+    "sample_false_positives": [
+      "∅ -> ,",
+      "∅ -> ,",
+      "∅ -> ,",
+      "∅ -> ,"
+    ]
+  },
+  "article_missing": {
+    "gold": 244,
+    "predicted": 58,
+    "correct": 38,
+    "precision": 0.655,
+    "recall": 0.156,
+    "sample_false_positives": [
+      "∅ -> la",
+      "∅ -> los",
+      "∅ -> los",
+      "∅ -> el"
+    ]
+  },
+  "preposition": {
+    "gold": 177,
+    "predicted": 3,
+    "correct": 1,
+    "precision": 0.333,
+    "recall": 0.006,
+    "sample_false_positives": [
+      "por -> para",
+      "en -> por"
+    ]
+  },
+  "agreement": {
+    "gold": 172,
+    "predicted": 12,
+    "correct": 4,
+    "precision": 0.333,
+    "recall": 0.023,
+    "sample_false_positives": [
+      "un -> una",
+      "un -> una",
+      "los -> las",
+      "La -> la"
+    ]
+  },
+  "word_missing": {
+    "gold": 171,
+    "predicted": 11,
+    "correct": 7,
+    "precision": 0.636,
+    "recall": 0.041,
+    "sample_false_positives": [
+      "∅ -> que",
+      "∅ -> que",
+      "∅ -> de",
+      "∅ -> de"
+    ]
+  },
+  "comma_extra": {
+    "gold": 169,
+    "predicted": 265,
+    "correct": 65,
+    "precision": 0.245,
+    "recall": 0.385,
+    "sample_false_positives": [
+      ", -> ∅",
+      ", -> ∅",
+      ", -> ∅",
+      ", -> ∅"
+    ]
+  },
+  "article_extra": {
+    "gold": 145,
+    "predicted": 40,
+    "correct": 13,
+    "precision": 0.325,
+    "recall": 0.09,
+    "sample_false_positives": [
+      "La -> ∅",
+      "un -> ∅",
+      "las -> ∅",
+      "La -> ∅"
+    ]
+  },
+  "personal_a": {
+    "gold": 137,
+    "predicted": 21,
+    "correct": 13,
+    "precision": 0.619,
+    "recall": 0.095,
+    "sample_false_positives": [
+      "∅ -> a",
+      "∅ -> a",
+      "∅ -> a",
+      "∅ -> a"
+    ]
+  },
+  "ser_estar": {
+    "gold": 54,
+    "predicted": 6,
+    "correct": 1,
+    "precision": 0.167,
+    "recall": 0.019,
+    "sample_false_positives": [
+      "está -> es",
+      "está -> es",
+      "Estoy -> Soy",
+      "está -> es"
+    ]
+  }
+}

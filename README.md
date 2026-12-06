@@ -1,63 +1,95 @@
 # LinguaBuddy
 
-An LLM-based chatbot for practicing Spanish, with text-based grammatical
-error detection and correction (GEC).
+A Spanish-practice chatbot with data-mined grammar correction. You chat in Spanish;
+LinguaBuddy corrects each message with a model trained on real instructor corrections
+of learner essays (COWS-L2H), then replies and explains the corrections.
 
-This is an early, work-in-progress scaffold: a minimal rule-based baseline
-checker you can run right now with no setup, plus a LanguageTool-based
-baseline to run once you have internet/Java available locally. The
-ML/LLM-based correction model and the conversational chatbot layer are
-planned next.
+![demo](docs/figures/demo_screenshot.png)
 
-## Repository structure
+## Results (held-out test set, 6,268 sentences from 97 unseen students)
 
-```
-linguabuddy/
-├── data/
-│   ├── sample_sentences.txt      # Spanish learner sentences with intentional errors
-│   └── gold_corrections.txt      # Hand-corrected versions of the above, for evaluation
-├── src/
-│   ├── rule_based_checker.py     # Dependency-free regex baseline (works offline)
-│   ├── languagetool_checker.py   # LanguageTool-based baseline (needs internet/Java)
-│   └── evaluate.py               # Simple exact-match evaluator (placeholder for ERRANT)
-├── tests/
-│   └── test_rule_based_checker.py
-├── requirements.txt
-└── README.md
-```
+Edit-level scoring (exact-match edits, F0.5 weights precision twice as much as recall).
+
+| System | Precision | Recall | F0.5 | F0.5 95% CI |
+|---|---|---|---|---|
+| No-op (change nothing) | 0.000 | 0.000 | 0.000 | – |
+| Hand-written regex rules | 0.557 | 0.017 | 0.074 | [0.063, 0.086] |
+| Lexicon baseline (most frequent training edit) | 0.513 | 0.085 | 0.255 | [0.240, 0.270] |
+| **Learned corrector (this project)** | 0.398 | 0.136 | **0.287** | [0.275, 0.300] |
+
+The learned model beats the lexicon baseline by 0.032 F0.5 (paired bootstrap 95% CI
+[0.020, 0.045]). Absolute scores are modest because the instructors made *holistic*
+corrections (≈69% of sentences have edits, including word choice and style).
+Details, per-category analysis and limitations are in the final report.
+
+**Not run in this environment** (needs your own machine/keys): the zero-shot LLM baseline
+(`src/run_llm_baseline.py`) and the LLM chat mode (`ANTHROPIC_API_KEY`). The LanguageTool
+baseline from the original plan was *not* run (see "Deviations" in the report);
+`src/languagetool_checker.py` is kept for anyone who can run it.
 
 ## Quick start
 
 ```bash
-# No setup needed - runs immediately
-python src/rule_based_checker.py
-
-# Run the test suite
 pip install -r requirements.txt
-pytest tests/
 
-# LanguageTool baseline (needs internet + Java; downloads ~200MB on first run)
-python src/languagetool_checker.py
+# 1. Get the corpus (Apache-2.0) and build train/dev/test splits (split by student)
+git clone --depth 1 https://github.com/ucdaviscl/cowsl2h.git ../cowsl2h
+python src/data_prep.py --corpus ../cowsl2h --out data/processed
 
-# Evaluation (currently a placeholder comparing uncorrected text to gold)
-python src/evaluate.py
+# 2. Train (about 4 min on 2 CPU cores, no GPU) and evaluate
+python src/train.py
+python src/run_eval.py          # writes results/results.json + results.md
+python src/error_analysis.py    # per-category precision/recall
+python src/significance.py      # paired bootstrap learned vs lexicon
+
+# 3. Run the chatbot
+python src/app.py               # http://127.0.0.1:5000  (offline mode)
+ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm feedback
+
+# 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
+ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
+
+python -m pytest tests -q       # 25 tests
 ```
 
-## Status
+The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
+works right after `pip install` without retraining.
 
-- [x] Repo scaffolded with sample data and a working rule-based baseline
-- [ ] LanguageTool baseline results recorded on the full dataset
-- [ ] Fine-tuned / prompted ML or LLM correction model
-- [ ] Conversational chatbot layer
-- [ ] Web demo (Flask/Streamlit)
-- [ ] Final evaluation (Precision/Recall/F0.5 via ERRANT)
+## How it works
 
-## Datasets planned for training/testing
+1. **Data** (`data_prep.py`): 2,881 essays with instructor corrections → 60k aligned
+   sentence pairs; split 80/10/10 *by student* so no student is in two splits.
+2. **Model** (`learned_corrector.py`): each token is tagged KEEP / DELETE / REPLACE:x /
+   APPEND:x. Candidate tags per token come from training data; a logistic-regression
+   classifier on hashed context features scores them; the apply-threshold is tuned on dev.
+3. **Evaluation** (`edits.py`): token-level edit extraction and exact-match edit
+   Precision/Recall/F0.5, with bootstrap confidence intervals.
+4. **Chatbot** (`chatbot.py`, `llm.py`, `app.py`): corrections from the model + rule fixes,
+   edit explanations from templates, replies from an LLM when a key is set.
 
-- [COWS-L2H](https://github.com/ucdaviscl/cowsl2h) — Corpus Of Written Spanish, L2 and Heritage speakers
-- Spanish subset of the Lang-8 Learner Corpus
-- CEDEL2 — Corpus Escrito del Español L2
+## Repository layout
 
-## License
+```
+src/        data_prep, edits, learned_corrector, train, run_eval, error_analysis,
+            significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
+            languagetool_checker (not run), evaluate (original placeholder)
+tests/      25 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
+data/       10 sample sentences (processed splits are regenerated, not committed)
+docs/       figures
+```
 
-TBD.
+## Data and licence
+
+Training data: UC Davis Corpus of Written Spanish, L2 and Heritage Speakers (COWS-L2H),
+Apache-2.0, https://github.com/ucdaviscl/cowsl2h (Davidson et al., 2020). The corpus is
+not redistributed here; `data_prep.py` rebuilds the splits from a clone.
+
+## Honest limitations
+
+* Recall is low (13.6% of instructor edits); it misses most insertions and word-choice
+  edits, and cannot fix most ser/estar or agreement errors.
+* Corpus is essays from students at one US university; results may not transfer.
+* The corpus anonymisation tokens (`*FIRST_NAME*`, `*PLACE*`) cause some spurious edits.
+* A bug in how sentence-start edits were tagged was found through test-set error analysis
+  and fixed; v1 results are kept in `results/*_v1_*` for transparency.

@@ -92,6 +92,39 @@ RULES = [
 ]
 
 
+# Deterministic fixes, applied by correct_sentence(). Each is (regex, replacement).
+# They cover only patterns that are unambiguous enough to rewrite automatically.
+FIXES = [
+    (re.compile(r"\ba el\b"), "al"),
+    (re.compile(r"\bde el\b"), "del"),
+    (re.compile(r"\b(\d+|veinte|treinta|cuarenta|cincuenta)\s+año\b"), r"\1 años"),
+    (re.compile(r"\bmuchas\s+gente\b", re.IGNORECASE), "mucha gente"),
+    (re.compile(r"\bningún\s+idea\b", re.IGNORECASE), "ninguna idea"),
+    (re.compile(r"\banos\b"), "años"),
+    (re.compile(r"\btambien\b"), "también"),
+    (re.compile(r"\bmama\b"), "mamá"),
+    (re.compile(r"\bpapa\b"), "papá"),
+    (re.compile(r"\bdia\b"), "día"),
+    (re.compile(r"\bmas\b"), "más"),
+]
+
+_SER_TO_ESTAR = {"soy": "estoy", "eres": "estás", "es": "está", "somos": "estamos", "son": "están",
+                 "Soy": "Estoy", "Eres": "Estás", "Es": "Está", "Somos": "Estamos", "Son": "Están"}
+
+
+def correct_sentence(sentence: str) -> str:
+    """Apply the deterministic fixes above and return the corrected sentence."""
+    s = sentence
+    # ser -> estar with a temporary state or a location
+    s = re.sub(r"\b([Ss]oy|[Ee]res|[Ee]s|[Ss]omos|[Ss]on)(\s+(?:muy\s+)?cansad[oa]s?\b)",
+               lambda m: _SER_TO_ESTAR[m.group(1)] + m.group(2), s)
+    s = re.sub(r"\b([Ss]oy|[Ee]res|[Ee]s|[Ss]omos|[Ss]on)(\s+en\s+la\b)",
+               lambda m: _SER_TO_ESTAR[m.group(1)] + m.group(2), s)
+    for pattern, repl in FIXES:
+        s = pattern.sub(repl, s)
+    return s
+
+
 def check_sentence(sentence: str) -> list[Issue]:
     """Return a list of Issue objects for every rule that matches the sentence."""
     issues = []
