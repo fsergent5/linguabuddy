@@ -26,7 +26,8 @@ import joblib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import llm  # noqa: E402
-from edits import get_edits, tokenize  # noqa: E402
+from edits import get_edits, render_like_source, tokenize  # noqa: E402
+from extras import run_extras  # noqa: E402
 from learned_corrector import LearnedCorrector  # noqa: E402,F401  (needed to unpickle)
 from rule_based_checker import correct_sentence  # noqa: E402
 
@@ -84,10 +85,12 @@ TEMPLATES = {
         "comma_extra": "This comma is usually not needed.",
         "delete_other": "\"{old}\" can usually be left out here.",
         "accent": "\"{old}\" needs an accent: \"{new}\".",
-        "agreement": "Check agreement: \"{old}\" should be \"{new}\" to match the noun.",
+        "agreement": "Check agreement: \"{old}\" should be \"{new}\" to match the noun (gender and number).",
         "ser_estar": "Ser vs. estar: \"{new}\" fits better here (estar for states and locations, ser for identity and traits).",
         "preposition": "Preposition choice: \"{new}\" is more natural than \"{old}\" here.",
         "replace_other": "Instructors usually write \"{new}\" instead of \"{old}\" here.",
+        "spelling": "\"{old}\" looks misspelled; did you mean \"{new}\"?",
+        "verb_form": "The verb should match the subject: \"{new}\" instead of \"{old}\".",
     },
     "es": {
         "comma": "Aquí normalmente hace falta una coma.",
@@ -104,6 +107,8 @@ TEMPLATES = {
         "ser_estar": "Ser o estar: aquí es mejor \"{new}\" (estar para estados y lugares, ser para identidad y características).",
         "preposition": "Preposición: \"{new}\" suena más natural que \"{old}\" aquí.",
         "replace_other": "Normalmente se escribe \"{new}\" en lugar de \"{old}\".",
+        "spelling": "\"{old}\" parece mal escrita; ¿quisiste decir \"{new}\"?",
+        "verb_form": "El verbo debe concordar con el sujeto: \"{new}\" en lugar de \"{old}\".",
     },
 }
 
@@ -118,7 +123,7 @@ LABELS = {
         "article_missing": "Missing articles", "article_extra": "Extra articles",
         "preposition": "Prepositions", "word_missing": "Missing words",
         "insert_other": "Missing words", "delete_other": "Extra words",
-        "replace_other": "Word choice",
+        "replace_other": "Word choice", "spelling": "Spelling", "verb_form": "Verb endings",
     },
     "es": {
         "accent": "Tildes", "comma": "Comas", "comma_extra": "Comas de más",
@@ -127,7 +132,7 @@ LABELS = {
         "article_missing": "Artículos que faltan", "article_extra": "Artículos de más",
         "preposition": "Preposiciones", "word_missing": "Palabras que faltan",
         "insert_other": "Palabras que faltan", "delete_other": "Palabras de más",
-        "replace_other": "Elección de palabras",
+        "replace_other": "Elección de palabras", "spelling": "Ortografía", "verb_form": "Terminaciones verbales",
     },
 }
 
@@ -148,6 +153,8 @@ TIPS = {
         "insert_other": "Check small connecting words such as \"que\", \"de\" and \"se\".",
         "delete_other": "Try shorter sentences; extra words often come from translating word by word.",
         "replace_other": "Read the corrected wording aloud; these are usually vocabulary or style choices.",
+        "spelling": "Check unfamiliar words in a dictionary and watch accents (alla vs. allá) and vowel endings (estoy, not estay).",
+        "verb_form": "The verb ending must match the subject: yo hablo, tú hablas, ella habla, nosotros hablamos, ellos hablan.",
     },
     "es": {
         "accent": "Las palabras agudas llevan tilde si terminan en vocal, n o s (también, canción). Las palabras interrogativas siempre (qué, cómo).",
@@ -164,6 +171,8 @@ TIPS = {
         "insert_other": "Revisa las palabras pequeñas de enlace como \"que\", \"de\" y \"se\".",
         "delete_other": "Prueba con frases más cortas; las palabras de más suelen venir de traducir palabra por palabra.",
         "replace_other": "Lee en voz alta la versión corregida; suelen ser elecciones de vocabulario o de estilo.",
+        "spelling": "Consulta en un diccionario las palabras que no conozcas y cuida las tildes (alla / allá) y las vocales finales (estoy, no estay).",
+        "verb_form": "La terminación del verbo debe coincidir con el sujeto: yo hablo, tú hablas, ella habla, nosotros hablamos, ellos hablan.",
     },
 }
 
@@ -210,6 +219,14 @@ class LinguaBuddy:
         sentences = [s for s in SENT_SPLIT.split(text.strip()) if s]
         corrected, edits = [], []
         for s in sentences:
+            # verb endings first: the learned model tends to delete the subject
+            # pronoun, which would hide a "yo tiene" -> "tengo" mismatch
+            pre_toks, pre_edits = run_extras(tokenize(s), spelling=False, agreement=False)
+            if pre_edits:
+                s = render_like_source(s, pre_toks)
+                for e in pre_edits:
+                    edits.append({"kind": "REPLACE", "old": e["old"], "new": e["new"],
+                                  "category": e["category"], "prob": 1.0})
             fixed, applied = self.model.explain(s)
             for _, kind, old, new, prob in applied:
                 edits.append({"kind": kind, "old": old, "new": new,
@@ -225,6 +242,13 @@ class LinguaBuddy:
                     edits.append({"kind": kind, "old": old, "new": new,
                                   "category": classify_edit(kind, old, new), "prob": 1.0})
                 fixed = rule_fixed
+            # spelling, noun/adjective agreement and verb endings (extras.py)
+            new_toks, extra = run_extras(tokenize(fixed), verbs=False)
+            if extra:
+                fixed = render_like_source(fixed, new_toks)
+                for e in extra:
+                    edits.append({"kind": "REPLACE", "old": e["old"], "new": e["new"],
+                                  "category": e["category"], "prob": 1.0})
             corrected.append(fixed)
         return " ".join(corrected), edits
 
