@@ -1,0 +1,52 @@
+{
+  "_help": "Add your own topics below. When your message contains a keyword (accents and capitals are ignored) LinguaBuddy answers with that topic's reply and shows its words. 'replies' is a list of Spanish/English pairs (one is chosen per message). 'goals' are plain-English notes sent to the AI in LLM mode. Save the file and send a new message; no restart needed.",
+  "goals": [
+    "I want to practice ser vs. estar, preterite vs. imperfect, and por vs. para."
+  ],
+  "topics": [
+    {
+      "name": {"en": "Ser vs. estar", "es": "Ser y estar"},
+      "keywords": ["ser y estar", "ser o estar", "ser vs estar", "ser vs. estar"],
+      "replies": [
+        {
+          "es": "Usamos «ser» para identidad y características (Soy estudiante; Ella es alta) y «estar» para estados y lugares (Estoy cansado; Estamos en casa). Ahora tú: ¿cómo estás hoy y dónde estás?",
+          "en": "We use “ser” for identity and traits (I am a student; She is tall) and “estar” for states and locations (I am tired; We are at home). Now you: how are you today and where are you?"
+        }
+      ],
+      "words": [
+        {"es": "la característica", "en": "trait, characteristic", "example": "Una característica de mi hermano es su humor."},
+        {"es": "el estado de ánimo", "en": "mood", "example": "Mi estado de ánimo cambia con el clima."},
+        {"es": "ubicado", "en": "located", "example": "El museo está ubicado en el centro."}
+      ]
+    },
+    {
+      "name": {"en": "Preterite vs. imperfect", "es": "Pretérito e imperfecto"},
+      "keywords": ["preterito", "imperfecto", "pretérito e imperfecto"],
+      "replies": [
+        {
+          "es": "El pretérito cuenta acciones terminadas (Ayer comí pizza) y el imperfecto describe hábitos o el fondo de una historia (Cuando era niño, jugaba mucho). Cuéntame qué hiciste el fin de semana pasado.",
+          "en": "The preterite tells completed actions (Yesterday I ate pizza) and the imperfect describes habits or the background of a story (When I was a child, I played a lot). Tell me what you did last weekend."
+        }
+      ],
+      "words": [
+        {"es": "mientras tanto", "en": "meanwhile", "example": "Mientras tanto, yo preparaba la cena."},
+        {"es": "de repente", "en": "suddenly", "example": "De repente, sonó el teléfono."},
+        {"es": "cuando era niño/a", "en": "when I was a child", "example": "Cuando era niña, vivía en un pueblo."}
+      ]
+    },
+    {
+      "name": {"en": "Por vs. para", "es": "Por y para"},
+      "keywords": ["por y para", "por o para", "por vs para", "por vs. para"],
+      "replies": [
+        {
+          "es": "«Para» indica propósito o destino (Estudio para aprender; Voy para la escuela) y «por» indica causa, duración o intercambio (Gracias por todo; Camino por el parque). Escribe una frase con «para» y otra con «por».",
+          "en": "“Para” shows purpose or destination (I study in order to learn; I'm heading to school) and “por” shows cause, duration or exchange (Thanks for everything; I walk through the park). Write one sentence with “para” and one with “por”."
+        }
+      ],
+      "words": [
+        {"es": "el propósito", "en": "purpose", "example": "El propósito del curso es hablar mejor."},
+        {"es": "a través de", "en": "through", "example": "Aprendo a través de la práctica."}
+      ]
+    }
+  ]
+}

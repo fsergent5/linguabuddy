@@ -85,7 +85,7 @@ def parse_chat_json(text: str):
 
 
 def llm_chat(client, history, user_message, edit_descriptions, feedback_lang="English",
-             model: str = DEFAULT_MODEL):
+             model: str = DEFAULT_MODEL, goals=None):
     """Return {"reply","reply_en","feedback"} or None on any failure."""
     msgs = []
     for turn in history[-6:]:
@@ -97,7 +97,9 @@ def llm_chat(client, history, user_message, edit_descriptions, feedback_lang="En
     try:
         resp = client.messages.create(
             model=model, max_tokens=500, temperature=0.7,
-            system=CHAT_SYSTEM.format(feedback_lang=feedback_lang),
+            system=CHAT_SYSTEM.format(feedback_lang=feedback_lang) + (
+                "\nThe learner wants to practice: " + " ".join(goals) +
+                " Steer the conversation toward these goals when it fits." if goals else ""),
             messages=msgs,
         )
     except Exception:

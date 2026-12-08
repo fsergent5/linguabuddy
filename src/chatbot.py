@@ -29,6 +29,8 @@ import llm  # noqa: E402
 from edits import get_edits, render_like_source, tokenize  # noqa: E402
 from extras import run_extras  # noqa: E402
 import bilingual  # noqa: E402
+import custom_topics  # noqa: E402
+import questions  # noqa: E402
 from replies import offline_reply  # noqa: E402
 import vocab  # noqa: E402
 from extras import find_unknown, lexicon, match_case, MIN_SPELL_COUNT  # noqa: E402
@@ -186,6 +188,8 @@ TIPS = {
     },
 }
 
+ENGLISH_NOTE = {"en": "This message is in English, so there was nothing to correct. Try saying it in Spanish!",
+                "es": "Este mensaje está en inglés, así que no hay nada que corregir. ¡Intenta decirlo en español!"}
 NO_CORRECTIONS = {"en": "No corrections needed. Great job!", "es": "¡Sin correcciones! Muy bien."}
 
 
@@ -275,12 +279,19 @@ class LinguaBuddy:
         """One chat turn. `lang` ("en" or "es") overrides the feedback language for this call."""
         history = history or []
         lang = lang if lang in LANGS else self.feedback_lang
-        corrected, edits = self.check(message)
+        english = questions.is_english(message)
+        word_question = questions.answer(message) is not None
+        if english or word_question:      # do not "correct" English or the word being asked about
+            corrected, edits = message.strip(), []
+        else:
+            corrected, edits = self.check(message)
         notes = [self.describe(e, lang) for e in edits]
+        if english:
+            notes = [ENGLISH_NOTE[lang]]
         result = None
         if self.client:
             lang_name = "English" if lang == "en" else "Spanish"
-            result = llm.llm_chat(self.client, history, message, notes, lang_name)
+            result = llm.llm_chat(self.client, history, message, notes, lang_name, goals=custom_topics.goals())
         if result:
             reply, reply_en = result["reply"], result.get("reply_en", "")
             feedback, mode = result["feedback"], "llm"
@@ -291,7 +302,7 @@ class LinguaBuddy:
         return {"reply": reply, "reply_en": reply_en, "feedback": feedback, "notes": notes, "corrected": corrected,
                 "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang,
                 "vocab": vocab.suggest(message),
-                "unknown": find_unknown(tokenize(corrected))}
+                "unknown": [] if (english or word_question) else find_unknown(tokenize(corrected))}
 
     def define(self, sentence: str, word: str, english: str) -> dict:
         """The learner says what an unfamiliar word means in English; give the Spanish

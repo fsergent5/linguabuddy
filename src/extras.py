@@ -110,6 +110,13 @@ def suggest_spelling(word):
     return max(cands, key=lambda w: words[w]) if cands else None
 
 
+@lru_cache(maxsize=1)
+def _word_list_spanish():
+    """Spanish words from the hand-written lists (bilingual.py, vocab.py): never 'misspelled'."""
+    import bilingual
+    return set(bilingual.SPANISH_WORDS)
+
+
 def check_spelling(tokens):
     words = lexicon()["words"]
     out = []
@@ -118,7 +125,8 @@ def check_spelling(tokens):
         if low in COMMON_MISSPELLINGS and t.isalpha():
             out.append({"i": i, "old": t, "new": match_case(t, COMMON_MISSPELLINGS[low]), "category": "spelling"})
             continue
-        if not t.isalpha() or len(t) < 4 or words.get(low, 0) >= MIN_SPELL_COUNT:
+        if (not t.isalpha() or len(t) < 4 or words.get(low, 0) >= MIN_SPELL_COUNT
+                or low in _word_list_spanish()):
             continue
         if t[:1].isupper() and i > 0:      # probably a name
             continue
@@ -141,6 +149,7 @@ def find_unknown(tokens, limit=1):
     for i, t in enumerate(tokens):
         low = t.lower()
         if (not t.isalpha() or len(t) < 3 or low in seen or words.get(low, 0) >= MIN_SPELL_COUNT
+                or low in _word_list_spanish()
                 or low in COMMON_MISSPELLINGS or low.endswith(VERB_LIKE) or (t[:1].isupper() and i > 0)):
             continue
         if _FILLER.match(low) or re.search(r"(.)\1{2,}", low):    # "ehhh", "jajaja", "holaaa"

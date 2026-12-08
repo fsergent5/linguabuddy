@@ -51,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 49 tests
+python -m pytest tests -q       # 54 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -111,6 +111,19 @@ Every chatbot reply is shown in Spanish with an English translation underneath (
 replies are written as Spanish/English pairs in `src/replies.py`; in LLM mode the model
 returns a `reply_en` field). The **English: on/off** button hides or shows the translations.
 
+## Teaching it what you want to learn
+
+* **Ask it directly.** Type "what does estudiante mean?", "how do you say dog?" or
+  "¿cómo se dice friend?" and it answers in Spanish and English (from the ~450-word list in
+  `src/bilingual.py`). Messages written in English are not "corrected" as Spanish.
+* **Add your own topics** by editing `data/custom_topics.json` (no code, no retraining, no
+  restart; save the file and send a new message). Each topic has `keywords`, one or more
+  Spanish/English `replies`, and optional `words` for the "Words to try" panel. The file ships
+  with examples for ser vs. estar, preterite vs. imperfect and por vs. para. `goals` is a list
+  of plain-English notes that is sent to the AI in LLM mode.
+* **Add vocabulary** to `src/bilingual.py` (`_DATA`, one `english|spanish` pair per entry) or
+  `src/vocab.py` (`THEMES`) to extend the translations and word suggestions.
+
 ## Web demo features
 
 * **EN / ES feedback toggle**: explanations, category labels and study tips switch language
@@ -124,10 +137,10 @@ returns a `reply_en` field). The **English: on/off** button hides or shows the t
 ## Repository layout
 
 ```
-src/        replies, data_prep, edits, learned_corrector, train, run_eval, error_analysis,
+src/        replies, questions, custom_topics, bilingual, vocab, data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      49 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      54 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

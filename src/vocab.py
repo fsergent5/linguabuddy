@@ -12,6 +12,8 @@ The list is hand-written (about 100 words), not mined from the corpus.
 import datetime
 import unicodedata
 
+import custom_topics
+
 # (spanish, english, example sentence)
 THEMES = {
     "family": {
@@ -211,8 +213,16 @@ def suggest(message: str = "", n: int = 4, today=None) -> dict:
     Which words are shown rotates with the message text, so repeating a topic
     shows new words. Returns {"theme", "label", "words": [{es, en, example}]}.
     """
-    theme = detect_theme(message)
-    block = THEMES[theme] if theme else GENERAL
+    own = custom_topics.match(message)
+    own_words = [(w["es"], w.get("en", ""), w.get("example", "")) for w in (own or {}).get("words", [])
+                 if isinstance(w, dict) and w.get("es")]
+    if own_words:
+        name = own.get("name") or {}
+        theme, block = "custom", {"label": {"en": name.get("en", "My topic"), "es": name.get("es", name.get("en", "Mi tema"))},
+                                  "words": own_words}
+    else:
+        theme = detect_theme(message)
+        block = THEMES[theme] if theme else GENERAL
     used = _tokens(message)
     pool = [w for w in block["words"] if not set(_plain(w[0]).split()) <= used]
     if theme is None and not message.strip():

@@ -7,6 +7,7 @@ Spanish so the chatbot works as a learning tool.
 Rules, first match wins:
   1. filler / gibberish ("ehhh", "hmm", "asdf")  -> ask for a full sentence
   2. greeting, goodbye, thanks, "I don't know"   -> matching social reply
+  2b. a topic from data/custom_topics.json         -> the learner's own reply
   3. the learner asked the bot a question        -> short answer, then a question back
   4. "estoy / me siento + adjective"             -> echo the feeling and ask why
   5. a recognised topic (family, food, travel...) -> topic question
@@ -17,6 +18,9 @@ LLM mode (ANTHROPIC_API_KEY) replaces all of this with model-written replies.
 
 import re
 import unicodedata
+
+import custom_topics
+import questions
 
 FILLER = re.compile(r"^(e+h+m*|h+m+|u+m+|a+h+|o+h+|a+y+|j+a+[ja]*|j+e+[je]*|l+o+l+|o+k+|n+o+|s+i+|x+d+)$")
 FEELING = re.compile(r"\b(?:estoy|estás|esta|está|me siento|se siente|nos sentimos|estamos)\s+((?:muy|un poco|tan|bastante)\s+)?([a-záéíóúñ]{4,})")
@@ -101,6 +105,15 @@ def offline_reply(message: str, corrected: str = None, known_words=None, gloss=N
     plain_words = [_plain(w) for w in words]
     joined = " ".join(plain_words)
 
+    # 0. word questions: "what does X mean?" / "how do you say X?" (English or Spanish)
+    asked = questions.answer(message)
+    if asked:
+        return asked
+
+    # 0b. the whole message is English
+    if questions.is_english(message):
+        return questions.ENGLISH_MESSAGE
+
     # 1. filler or gibberish
     real = [w for w in words if len(w) >= 2 and not FILLER.match(_plain(w))]
     recognised = [w for w in _words(corrected) if known_words and known_words(w)]
@@ -126,6 +139,11 @@ def offline_reply(message: str, corrected: str = None, known_words=None, gloss=N
                 "¿De qué te gustaría hablar: tu familia, la comida, un viaje…?",
                 "No problem. If you don't know a word, write it in English and I'll tell you how to spell it in Spanish. "
                 "What would you like to talk about: your family, food, a trip…?")
+
+    # 2b. a topic the learner added in data/custom_topics.json
+    custom = custom_topics.reply_for(message)
+    if custom:
+        return custom[0], custom[1]
 
     # 3. the learner asked the bot something
     if "?" in message or "¿" in message:
