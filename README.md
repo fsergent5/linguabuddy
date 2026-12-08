@@ -41,6 +41,8 @@ python src/train.py
 python src/run_eval.py          # writes results/results.json + results.md
 python src/error_analysis.py    # per-category precision/recall
 python src/significance.py      # paired bootstrap learned vs lexicon
+python src/build_lexicon.py     # corpus lexicon for the extra checkers (train split only)
+python src/eval_extras.py --split test   # learned vs learned + extra checkers
 
 # 3. Run the chatbot
 python src/app.py               # http://127.0.0.1:5000  (offline mode)
@@ -49,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 31 tests
+python -m pytest tests -q       # 38 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -67,6 +69,27 @@ works right after `pip install` without retraining.
 4. **Chatbot** (`chatbot.py`, `llm.py`, `app.py`): corrections from the model + rule fixes,
    edit explanations from templates, replies from an LLM when a key is set.
 
+## Extra checkers (added after the main evaluation)
+
+`src/extras.py` adds spelling, article/noun/adjective agreement and subject-verb person
+agreement, using a lexicon mined from the *training* corrections (`build_lexicon.py`).
+Verb endings run before the learned model (it would otherwise delete the pronoun and hide
+"yo tiene"); the rest run after it.
+
+| Test set (6,268 sentences) | P | R | F0.5 | 95% CI |
+|---|---|---|---|---|
+| Learned corrector | 0.398 | 0.136 | 0.287 | [0.275, 0.300] |
+| + extra checkers | 0.400 | 0.172 | **0.316** | [0.304, 0.330] |
+
+Paired bootstrap gain: +0.029, 95% CI [0.023, 0.036]. Standalone exact-match precision per
+checker (test): spelling 0.35 (786 edits), nouns 0.48, adjectives 0.41, verbs 0.13 (16 edits).
+These understate true precision because instructors corrected only some errors (e.g. a
+correct "los montañas" -> "las montañas" is scored wrong when they changed something else),
+and verb forms are often wrong only because the learner meant a past tense. The rules were
+tuned on dev (two rounds) and then run once on test; results in `results/extras_test.json`.
+Known weaknesses: the 12k-word vocabulary can flag rare real words, and verb agreement only
+covers about 50 common present-tense verbs.
+
 ## Web demo features
 
 * **EN / ES feedback toggle**: explanations, category labels and study tips switch language
@@ -83,7 +106,7 @@ works right after `pip install` without retraining.
 src/        data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      31 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      38 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

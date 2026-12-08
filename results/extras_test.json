@@ -1,0 +1,97 @@
+{
+ "split": "test",
+ "n_sentences": 6268,
+ "standalone": {
+  "spelling": {
+   "edits": 786,
+   "correct": 272,
+   "precision": 0.346,
+   "sample_wrong": [
+    "almuerzos -> almuerzo  | Ellas rápidamente son amigas, y mi mamá compartió cenas, almuerzos, y ",
+    "panes -> planes  | En todo, ella horneó las tartas, los panes, las galletas con chocolate",
+    "poquita -> poquito  | Un día, en medio del invierno, empacó la poquita ropa que tenía y sacó",
+    "polvo -> pollo  | Cada paso que tomó, esperó oír el motor de un carro, ver el polvo en e",
+    "Gastó -> Gustó  | Gastó sus últimos ahorros en la cena y una habitación esa noche.",
+    "convento -> contento  | Fuera había un grupo de tres monjas, y cuando fue a preguntar si sabía",
+    "deseé -> deseo  | Me desperté muy cansada y deseé poder dormir unas horas más, pero mi p",
+    "montó -> montón  | Ella estaba fuera de la puerta en diez minutos y montó su bicicleta ta"
+   ]
+  },
+  "noun_agreement": {
+   "edits": 221,
+   "correct": 106,
+   "precision": 0.48,
+   "sample_wrong": [
+    "la -> el  | Las plataformas petroleras están en casi todo del mundo, y él ayudó di",
+    "la -> el  | Voy y la abrazo.",
+    "la -> el  | Una hermosa historia Para mi hermosa historia, estaría escribiendo sob",
+    "una -> un  | Es una noche como una cita con un novio pero es mejor porque con amiga",
+    "piso -> pisos  | Ella tengo que limpia, lavar los platos, y barre los piso.",
+    "recuerdo -> recuerdos  | Los días del verano eran muy tranquilos y los recuerdo con cariño.",
+    "una -> un  | Ahora, soy una phlebotomist y mirando por una trabajo.",
+    "un -> una  | Ella es un muchacha morena de *PLACE*."
+   ]
+  },
+  "adjective_agreement": {
+   "edits": 56,
+   "correct": 23,
+   "precision": 0.411,
+   "sample_wrong": [
+    "buenas -> buena  | Mi mamá dijo, “Las fresas son buenas.",
+    "bueno -> buena  | Cuando rompió con my novio, ellas me hacen tengo divertido y estudiar ",
+    "inteligente -> inteligentes  | Los animales son muy inteligente, y ellos puede interpretar emoción má",
+    "blanca -> blanco  | El perro era negro con un poco blanca.",
+    "famoso -> famosos  | El era parte del grupo cursillos que es uno de los grupos muy famoso p",
+    "buenos -> buena  | No es alto ni guapo, pero es muy popular en muchos países porque sus c",
+    "famoso -> famosa  | Una persona muy famoso y interesante es Edward Drinker Cope.",
+    "contentos -> contenta  | Mi padre y mi madre están muy contentos siempre."
+   ]
+  },
+  "verb_agreement": {
+   "edits": 16,
+   "correct": 2,
+   "precision": 0.125,
+   "sample_wrong": [
+    "tengo -> tiene  | Ella tengo que limpia, lavar los platos, y barre los piso.",
+    "sé -> sabe  | Él no sé el amor.",
+    "canto -> canta  | Ella lanzo un album con el titulo \"Good Girl Gone Bad.\" Fue muy triste",
+    "tiene -> tienen  | Ellos tiene dos hijas y ella es su red de apoyo.",
+    "cambio -> cambia  | En el comenzio, llamaba “Kylie lipkits” y con tiempo ella cambio a “Ky",
+    "son -> es  | Por que cuesta mucho, como trenta dolares, yo no puedo comprarlo y muc",
+    "como -> come  | Yo no lo veo ella como un modelo a seguir.",
+    "tienes -> tiene  | Ella tienes muchos hermanas y hermanos diez en total."
+   ]
+  }
+ },
+ "learned": {
+  "tp": 1238,
+  "fp": 1872,
+  "fn": 7880,
+  "precision": 0.3981,
+  "recall": 0.1358,
+  "f0.5": 0.2871,
+  "ci95": [
+   0.2746,
+   0.3
+  ]
+ },
+ "learned_plus_extras": {
+  "tp": 1572,
+  "fp": 2360,
+  "fn": 7546,
+  "precision": 0.3998,
+  "recall": 0.1724,
+  "f0.5": 0.3163,
+  "ci95": [
+   0.3037,
+   0.3297
+  ]
+ },
+ "paired_gain": {
+  "mean": 0.0293,
+  "ci95": [
+   0.0229,
+   0.0362
+  ]
+ }
+}
