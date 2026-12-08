@@ -36,6 +36,37 @@ VERB_LIKE = ("ar", "er", "ir", "ado", "ido", "ando", "iendo", "yendo", "aron", "
              "ían", "ía", "amos", "emos", "imos", "ando", "ado", "ada", "ido", "ida", "en", "an")
 
 
+# The most common beginner misspellings (missing h, b/v and ll/y mix-ups, missing ñ,
+# words written together, texting spellings). Checked before the lexicon-based
+# speller, so they work even for words the training corpus never contained.
+COMMON_MISSPELLINGS = {
+    "ablar": "hablar", "ablo": "hablo", "abla": "habla", "ablamos": "hablamos", "ablan": "hablan",
+    "ermano": "hermano", "ermana": "hermana", "ermanos": "hermanos", "ermanas": "hermanas",
+    "ijo": "hijo", "ija": "hija", "ijos": "hijos", "ospital": "hospital", "otel": "hotel",
+    "istoria": "historia", "onbre": "hombre", "ombre": "hombre",
+    "bamos": "vamos",
+    "bivir": "vivir", "bivo": "vivo", "bida": "vida", "biaje": "viaje", "biajar": "viajar",
+    "nesesito": "necesito", "nesecito": "necesito", "nesesita": "necesita", "nesecita": "necesita",
+    "porfavor": "por favor", "enserio": "en serio", "aveces": "a veces", "atravez": "a través",
+    "sinembargo": "sin embargo", "tanbien": "también", "tambien": "también", "tambén": "también",
+    "mui": "muy", "ke": "que", "kiero": "quiero", "espanol": "español", "espanola": "española",
+    "manana": "mañana", "senor": "señor", "senora": "señora", "nino": "niño", "nina": "niña",
+    "ninos": "niños", "ninas": "niñas", "pequeno": "pequeño", "pequena": "pequeña",
+    "companero": "compañero", "companera": "compañera", "cumpleanos": "cumpleaños",
+    "yamo": "llamo", "yamar": "llamar", "yama": "llama", "yamas": "llamas",
+    "escribier": "escribir", "ecxelente": "excelente", "exelente": "excelente",
+    "enpezar": "empezar", "enpiezo": "empiezo", "inbitar": "invitar",
+    "inportante": "importante", 
+    "bastente": "bastante", "bacaciones": "vacaciones", "bacación": "vacación",
+    "familía": "familia", "restorante": "restaurante", "restaurant": "restaurante",
+    "unibersidad": "universidad", "escuala": "escuela", "estudent": "estudiante",
+    "telefono": "teléfono", "musica": "música", "numero": "número",
+    "facil": "fácil", "dificil": "difícil", "rapido": "rápido", "ingles": "inglés",
+    "pais": "país", "cafe": "café", "adios": "adiós", "ademas": "además", "despues": "después",
+    "aqui": "aquí", "ahi": "ahí", "alli": "allí", "asi": "así", "lapiz": "lápiz",     "dias": "días",
+}
+
+
 def strip_accents(s):
     return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn")
 
@@ -83,6 +114,9 @@ def check_spelling(tokens):
     out = []
     for i, t in enumerate(tokens):
         low = t.lower()
+        if low in COMMON_MISSPELLINGS and t.isalpha():
+            out.append({"i": i, "old": t, "new": match_case(t, COMMON_MISSPELLINGS[low]), "category": "spelling"})
+            continue
         if not t.isalpha() or len(t) < 4 or words.get(low, 0) >= MIN_SPELL_COUNT:
             continue
         if t[:1].isupper() and i > 0:      # probably a name

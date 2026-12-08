@@ -99,3 +99,22 @@ def test_api_meta_and_lang():
     assert r.get_json()["lang"] == "es" and r.get_json()["edits"]
     r = client.post("/api/chat", json={"message": "Mi mama es amable.", "lang": 5})
     assert r.status_code == 200
+
+
+def test_vocab_suggestions_follow_topic_and_skip_used_words():
+    import vocab
+    v = vocab.suggest("Mi familia es grande y mi madre cocina.")
+    assert v["theme"] == "family" and len(v["words"]) == 4
+    assert all({"es", "en", "example"} <= set(w) for w in v["words"])
+    used = vocab.suggest("Me gusta el pariente y el sobrino y la suegra y crecer")
+    assert not {"el pariente", "el sobrino", "la suegra"} & {w["es"] for w in used["words"][:4]}
+    assert vocab.suggest("hola")["theme"] == "general"
+
+
+def test_vocab_in_chat_and_api():
+    import app as app_module
+    c = app_module.app.test_client()
+    d = c.post("/api/chat", json={"message": "Me gusta viajar en vacaciones."}).get_json()
+    assert d["vocab"]["theme"] == "travel" and d["vocab"]["words"]
+    assert c.get("/api/vocab").get_json()["words"]
+    assert c.get("/api/vocab?q=la comida").get_json()["theme"] == "food"

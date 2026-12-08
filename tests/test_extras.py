@@ -60,3 +60,10 @@ def test_chatbot_runs_verb_fix_before_pronoun_drop():
     r = LinguaBuddy(use_llm=False).respond("Yo tiene un perro.", lang="en")
     assert r["corrected"] == "Tengo un perro."
     assert {"verb_form", "pronoun_drop"} <= {e["category"] for e in r["edits"]}
+
+
+def test_common_beginner_misspellings():
+    assert fix("Yo ablo espanol con mi ermano.")[0] == "Yo hablo español con mi hermano ."
+    assert "Por favor" in fix("Porfavor, nesesito ayuda.")[0]
+    assert fix("Yo bivo en Miami.")[0].startswith("Yo vivo")
+    assert fix("Hablo español con mi hermano.")[1] == []

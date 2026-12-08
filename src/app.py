@@ -12,6 +12,7 @@ Features
   * English / Spanish feedback toggle (also changes the study tips).
   * Progress panel: counts the learner's mistakes by category, shows the most
     frequent ones and a study tip for the top one.
+  * "Words to try": intermediate vocabulary for the topic of your last message.
   * Chat history, language and progress are saved in the browser (localStorage)
     so a refresh does not lose them; "Clear" resets everything. Nothing about a
     learner is stored on the server.
@@ -25,6 +26,7 @@ from flask import Flask, jsonify, request
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from chatbot import LANGS, LinguaBuddy, meta  # noqa: E402
+import vocab  # noqa: E402
 
 app = Flask(__name__)
 bot = None
@@ -77,6 +79,11 @@ button.send:hover{background:var(--accent2)}button.send:disabled{opacity:.5;curs
 .row{display:grid;grid-template-columns:140px 1fr 28px;gap:8px;align-items:center;margin:4px 0}
 .bar{height:8px;border-radius:99px;background:#f1ebde;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .tip{margin-top:10px;padding:8px 10px;background:#fff7ed;border-radius:8px;color:#7c2d12}
+.words{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif}
+.words h2{margin:0 0 8px;font:600 13px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.words li{padding:8px 10px;background:#fbf8f1;border:1px solid var(--line);border-radius:8px}
+.words b{color:var(--accent2)}.words i{display:block;color:var(--muted);margin-top:2px;font-family:Georgia,serif}
 .hint{font:13px system-ui,sans-serif;color:var(--muted);margin-top:10px}
 @media(max-width:520px){.row{grid-template-columns:96px 1fr 24px}}
 </style></head><body>
@@ -88,6 +95,7 @@ button.send:hover{background:var(--accent2)}button.send:disabled{opacity:.5;curs
 <div id="chat"></div>
 <form id="f"><input id="m" autocomplete="off" autofocus><button id="send" class="send"></button></form>
 <section id="progress" aria-live="polite"></section>
+<section id="words" class="words"></section>
 <p class="hint">Corrections come from a model trained on instructor corrections of real learner essays (COWS-L2H). It misses many errors and sometimes suggests edits a teacher would not; treat it as a study aid, not an authority. Your history is saved only in this browser.</p>
 </main>
 <script>
@@ -95,15 +103,15 @@ const KEY='linguabuddy.v2';
 const UI={
  en:{ph:'Write in Spanish… (e.g. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Send',clear:'Clear',sure:'Sure?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'You',
-  prog:'Your progress',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
+  prog:'Your progress',words:'Words to try',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
   llm:'LLM mode: natural replies',off:'Offline mode: template replies',err:'Something went wrong. Please try again.'},
  es:{ph:'Escribe en español… (p. ej. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Enviar',clear:'Borrar',sure:'¿Seguro?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'Tú',
-  prog:'Tu progreso',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
+  prog:'Tu progreso',words:'Palabras para probar',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
   llm:'Modo LLM: respuestas naturales',off:'Modo sin conexión: respuestas con plantillas',err:'Algo salió mal. Inténtalo de nuevo.'}
 };
 let META=null, MODE='offline';
-let S={lang:'en',turns:[],counts:{},total:0,clean:0};
+let S={lang:'en',turns:[],counts:{},total:0,clean:0,vocab:null};
 try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.turns)){S=Object.assign(S,d)}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
@@ -145,19 +153,29 @@ function renderProgress(){
  }
  box.innerHTML=h;
 }
+function renderWords(){
+ const v=S.vocab,box=$('words');
+ if(!v||!v.words||!v.words.length){box.style.display='none';return}
+ box.style.display='';
+ box.innerHTML='<h2>'+esc(UI[S.lang].words)+' · '+esc((v.label&&v.label[S.lang])||'')+'</h2><ul>'+
+  v.words.map(w=>'<li><b>'+esc(w.es)+'</b> — '+esc(w.en)+'<i>'+esc(w.example)+'</i></li>').join('')+'</ul>';
+}
+function loadVocab(){
+ fetch('/api/vocab').then(r=>r.json()).then(v=>{if(!S.vocab){S.vocab=v;renderWords()}}).catch(()=>{});
+}
 function applyLang(){
  const u=UI[S.lang];
  m.placeholder=u.ph;btn.textContent=u.send;$('clear').textContent=u.clear;
  $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-es').setAttribute('aria-pressed',S.lang==='es');
  $('mode').textContent=MODE==='llm'?u.llm:u.off;$('mode').className='badge '+(MODE==='llm'?'llm':'');
- renderChat();renderProgress();
+ renderChat();renderProgress();renderWords();
 }
 ['en','es'].forEach(l=>$('l-'+l).addEventListener('click',()=>{S.lang=l;save();applyLang()}));
 let armed=null;
 $('clear').addEventListener('click',()=>{
  const b=$('clear');
  if(!armed){b.textContent=UI[S.lang].sure;armed=setTimeout(()=>{armed=null;b.textContent=UI[S.lang].clear},3000);return}
- clearTimeout(armed);armed=null;S={lang:S.lang,turns:[],counts:{},total:0,clean:0};save();applyLang();
+ clearTimeout(armed);armed=null;S={lang:S.lang,turns:[],counts:{},total:0,clean:0,vocab:null};save();applyLang();loadVocab();
 });
 f.addEventListener('submit',async e=>{
  e.preventDefault();const text=m.value.trim();if(!text)return;
@@ -169,15 +187,15 @@ f.addEventListener('submit',async e=>{
   const d=await r.json();
   const t={text,d:{reply:d.reply,feedback:d.feedback,notes:d.notes,corrected:d.corrected,changed:d.changed,mode:d.mode}};
   S.turns.push(t);if(S.turns.length>50)S.turns.shift();
-  S.total++;if(!d.changed)S.clean++;
+  S.total++;if(!d.changed)S.clean++;if(d.vocab)S.vocab=d.vocab;
   (d.edits||[]).forEach(ed=>{S.counts[ed.category]=(S.counts[ed.category]||0)+1});
-  save();add(turnHTML(t));renderProgress();
+  save();add(turnHTML(t));renderProgress();renderWords();
  }catch(err){add('<div class="fix">'+esc(UI[S.lang].err)+'</div>')}
  btn.disabled=false;m.focus();
 });
 Promise.all([fetch('/api/status').then(r=>r.json()),fetch('/api/meta').then(r=>r.json())])
  .then(([s,mt])=>{MODE=s.mode;META=mt;applyLang()}).catch(()=>applyLang());
-applyLang();
+applyLang();loadVocab();
 </script></body></html>"""
 
 
@@ -194,6 +212,12 @@ def status():
 @app.get("/api/meta")
 def api_meta():
     return jsonify(meta())
+
+
+@app.get("/api/vocab")
+def api_vocab():
+    """Words for a topic: /api/vocab?q=mi familia; without q, the word set of the day."""
+    return jsonify(vocab.suggest((request.args.get("q") or "")[:200]))
 
 
 @app.post("/api/chat")

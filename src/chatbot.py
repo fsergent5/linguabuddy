@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm  # noqa: E402
 from edits import get_edits, render_like_source, tokenize  # noqa: E402
 from extras import run_extras  # noqa: E402
+import vocab  # noqa: E402
 from learned_corrector import LearnedCorrector  # noqa: E402,F401  (needed to unpickle)
 from rule_based_checker import correct_sentence  # noqa: E402
 
@@ -278,7 +279,8 @@ class LinguaBuddy:
             feedback = " ".join(notes) if notes else NO_CORRECTIONS[lang]
             mode = "offline"
         return {"reply": reply, "feedback": feedback, "notes": notes, "corrected": corrected,
-                "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang}
+                "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang,
+                "vocab": vocab.suggest(message)}
 
     @staticmethod
     def _offline_reply(message: str) -> str:
