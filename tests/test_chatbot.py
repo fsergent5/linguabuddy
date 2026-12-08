@@ -118,3 +118,30 @@ def test_vocab_in_chat_and_api():
     assert d["vocab"]["theme"] == "travel" and d["vocab"]["words"]
     assert c.get("/api/vocab").get_json()["words"]
     assert c.get("/api/vocab?q=la comida").get_json()["theme"] == "food"
+
+
+def test_english_word_in_sentence_is_translated(bot):
+    r = bot.respond("Yo tengo un dog grande.")
+    assert "perro" in r["corrected"] and "english_word" in {e["category"] for e in r["edits"]}
+    assert "amigo" in bot.respond("Voy a la tienda con mi friend.")["corrected"]
+
+
+def test_unfamiliar_word_prompt_and_define(bot):
+    r = bot.respond("Mi blorf es muy bonito.")
+    assert r["unknown"] == ["blorf"]
+    d = bot.define(r["corrected"], "blorf", "the dog")
+    assert d["found"] and d["spanish"] == "perro" and d["corrected"] == "Mi perro es muy bonito."
+    assert not bot.define("Mi blorf.", "blorf", "qwertyzzz")["found"]
+    assert bot.define("Un blorf.", "blorf", "to eat")["is_verb"]
+
+
+def test_known_words_do_not_trigger_the_prompt(bot):
+    assert bot.respond("Mi madre trabaja en una escuela.")["unknown"] == []
+
+
+def test_api_define():
+    import app as app_module
+    c = app_module.app.test_client()
+    d = c.post("/api/define", json={"sentence": "Mi blorf es grande.", "word": "blorf", "english": "cat"}).get_json()
+    assert d["found"] and d["corrected"] == "Mi gato es grande."
+    assert c.post("/api/define", json={"sentence": "x"}).status_code == 400

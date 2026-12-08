@@ -129,6 +129,25 @@ def check_spelling(tokens):
     return out
 
 
+def find_unknown(tokens, limit=1):
+    """Words the chatbot cannot place: not in the vocabulary, no close spelling suggestion,
+    not a name, not verb-like. The chatbot asks the learner what such a word means."""
+    words = lexicon()["words"]
+    seen, out = set(), []
+    for i, t in enumerate(tokens):
+        low = t.lower()
+        if (not t.isalpha() or len(t) < 3 or low in seen or words.get(low, 0) >= MIN_SPELL_COUNT
+                or low in COMMON_MISSPELLINGS or low.endswith(VERB_LIKE) or (t[:1].isupper() and i > 0)):
+            continue
+        if suggest_spelling(low):
+            continue
+        seen.add(low)
+        out.append(t)
+        if len(out) >= limit:
+            break
+    return out
+
+
 # --------------------------------------------------------------- noun agreement
 def _gender(noun):
     g = lexicon()["gender"].get(noun)

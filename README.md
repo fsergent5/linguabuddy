@@ -51,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 41 tests
+python -m pytest tests -q       # 45 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -94,6 +94,17 @@ The extras also include about 90 hard-coded common beginner misspellings (missin
 ll/y, ñ, joined words) and `src/vocab.py`, a hand-written list of ~100 intermediate (A2-B1)
 words in 10 topics that the demo suggests in a "Words to try" panel based on what you wrote.
 
+## Unfamiliar words
+
+If a message contains a word the chatbot cannot place (not in the training vocabulary, no
+close spelling match, not a name), the page asks *"Not sure about X? Tell me what it means in
+English"*. The learner types the English word, `src/bilingual.py` (a hand-written list of
+about 450 common words plus the vocabulary glosses) gives the Spanish spelling, and the
+sentence is fixed (`/api/define`). English words typed inside a Spanish sentence ("un dog")
+are translated automatically. Limits: the list is small, so many valid answers are not
+found, and about one in five *correct* sentences from the dev set contains a rare real word
+that triggers the (skippable) prompt.
+
 ## Web demo features
 
 * **EN / ES feedback toggle**: explanations, category labels and study tips switch language
@@ -110,7 +121,7 @@ words in 10 topics that the demo suggests in a "Words to try" panel based on wha
 src/        data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      41 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      45 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

@@ -28,7 +28,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm  # noqa: E402
 from edits import get_edits, render_like_source, tokenize  # noqa: E402
 from extras import run_extras  # noqa: E402
+import bilingual  # noqa: E402
 import vocab  # noqa: E402
+from extras import find_unknown, lexicon, match_case, MIN_SPELL_COUNT  # noqa: E402
 from learned_corrector import LearnedCorrector  # noqa: E402,F401  (needed to unpickle)
 from rule_based_checker import correct_sentence  # noqa: E402
 
@@ -92,6 +94,7 @@ TEMPLATES = {
         "replace_other": "Instructors usually write \"{new}\" instead of \"{old}\" here.",
         "spelling": "\"{old}\" looks misspelled; did you mean \"{new}\"?",
         "verb_form": "The verb should match the subject: \"{new}\" instead of \"{old}\".",
+        "english_word": "\"{old}\" is English. In Spanish: \"{new}\".",
     },
     "es": {
         "comma": "Aquí normalmente hace falta una coma.",
@@ -110,6 +113,7 @@ TEMPLATES = {
         "replace_other": "Normalmente se escribe \"{new}\" en lugar de \"{old}\".",
         "spelling": "\"{old}\" parece mal escrita; ¿quisiste decir \"{new}\"?",
         "verb_form": "El verbo debe concordar con el sujeto: \"{new}\" en lugar de \"{old}\".",
+        "english_word": "\"{old}\" es inglés. En español: \"{new}\".",
     },
 }
 
@@ -125,6 +129,7 @@ LABELS = {
         "preposition": "Prepositions", "word_missing": "Missing words",
         "insert_other": "Missing words", "delete_other": "Extra words",
         "replace_other": "Word choice", "spelling": "Spelling", "verb_form": "Verb endings",
+        "english_word": "English words",
     },
     "es": {
         "accent": "Tildes", "comma": "Comas", "comma_extra": "Comas de más",
@@ -134,6 +139,7 @@ LABELS = {
         "preposition": "Preposiciones", "word_missing": "Palabras que faltan",
         "insert_other": "Palabras que faltan", "delete_other": "Palabras de más",
         "replace_other": "Elección de palabras", "spelling": "Ortografía", "verb_form": "Terminaciones verbales",
+        "english_word": "Palabras en inglés",
     },
 }
 
@@ -155,6 +161,7 @@ TIPS = {
         "delete_other": "Try shorter sentences; extra words often come from translating word by word.",
         "replace_other": "Read the corrected wording aloud; these are usually vocabulary or style choices.",
         "spelling": "Check unfamiliar words in a dictionary and watch accents (alla vs. allá) and vowel endings (estoy, not estay).",
+        "english_word": "When you don't know a word, ask for it: write it in English or tell me what it means and I'll give you the Spanish.",
         "verb_form": "The verb ending must match the subject: yo hablo, tú hablas, ella habla, nosotros hablamos, ellos hablan.",
     },
     "es": {
@@ -173,6 +180,7 @@ TIPS = {
         "delete_other": "Prueba con frases más cortas; las palabras de más suelen venir de traducir palabra por palabra.",
         "replace_other": "Lee en voz alta la versión corregida; suelen ser elecciones de vocabulario o de estilo.",
         "spelling": "Consulta en un diccionario las palabras que no conozcas y cuida las tildes (alla / allá) y las vocales finales (estoy, no estay).",
+        "english_word": "Cuando no sepas una palabra, pregúntala: escríbela en inglés o dime qué significa y te doy la palabra en español.",
         "verb_form": "La terminación del verbo debe coincidir con el sujeto: yo hablo, tú hablas, ella habla, nosotros hablamos, ellos hablan.",
     },
 }
@@ -250,6 +258,25 @@ class LinguaBuddy:
                 for e in extra:
                     edits.append({"kind": "REPLACE", "old": e["old"], "new": e["new"],
                                   "category": e["category"], "prob": 1.0})
+            # English words typed inside a Spanish sentence ("un dog") -> Spanish
+            known = lexicon()["words"]
+            etoks, changed = tokenize(fixed), []
+            for k, t in enumerate(etoks):
+                low = t.lower()
+                if t.isalpha() and len(t) >= 3 and known.get(low, 0) < MIN_SPELL_COUNT:
+                    options = bilingual.translate(low)
+                    if options and bilingual.bare(options[0]).lower() != low:
+                        new = match_case(t, bilingual.bare(options[0]))
+                        etoks[k] = new
+                        changed.append((t, new))
+            if changed:
+                etoks, agree = run_extras(etoks, spelling=False, verbs=False)   # fix article/adjective around it
+                fixed = render_like_source(fixed, etoks)
+                for old, new in changed:
+                    edits.append({"kind": "REPLACE", "old": old, "new": new, "category": "english_word", "prob": 1.0})
+                for e in agree:
+                    edits.append({"kind": "REPLACE", "old": e["old"], "new": e["new"],
+                                  "category": e["category"], "prob": 1.0})
             corrected.append(fixed)
         return " ".join(corrected), edits
 
@@ -280,7 +307,29 @@ class LinguaBuddy:
             mode = "offline"
         return {"reply": reply, "feedback": feedback, "notes": notes, "corrected": corrected,
                 "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang,
-                "vocab": vocab.suggest(message)}
+                "vocab": vocab.suggest(message),
+                "unknown": find_unknown(tokenize(corrected))}
+
+    def define(self, sentence: str, word: str, english: str) -> dict:
+        """The learner says what an unfamiliar word means in English; give the Spanish
+        spelling and the sentence with the word fixed."""
+        options = bilingual.translate(english)
+        if not options:
+            return {"found": False, "word": word, "english": english.strip()}
+        spanish = bilingual.bare(options[0])
+        toks = tokenize(sentence)
+        hit = False
+        for k, t in enumerate(toks):
+            if t.lower() == word.lower():
+                toks[k], hit = match_case(t, spanish), True
+        fixed = sentence
+        if hit:
+            toks, _ = run_extras(toks, spelling=False, verbs=False)      # article/adjective agreement
+            fixed = render_like_source(sentence, toks)
+        return {"found": True, "word": word, "english": english.strip(), "spanish": spanish,
+                "display": options[0], "alternatives": [o for o in options[1:3]],
+                "is_verb": bilingual.is_verb(english), "example": bilingual.example_for(options[0]),
+                "corrected": fixed, "replaced": hit}
 
     @staticmethod
     def _offline_reply(message: str) -> str:

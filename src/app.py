@@ -12,6 +12,9 @@ Features
   * English / Spanish feedback toggle (also changes the study tips).
   * Progress panel: counts the learner's mistakes by category, shows the most
     frequent ones and a study tip for the top one.
+  * Unfamiliar words: the chatbot asks what the word means in English, then gives the
+    Spanish spelling and fixes the sentence (/api/define). English words typed inside a
+    Spanish sentence are translated automatically.
   * "Words to try": intermediate vocabulary for the topic of your last message.
   * Chat history, language and progress are saved in the browser (localStorage)
     so a refresh does not lose them; "Clear" resets everything. Nothing about a
@@ -79,6 +82,12 @@ button.send:hover{background:var(--accent2)}button.send:disabled{opacity:.5;curs
 .row{display:grid;grid-template-columns:140px 1fr 28px;gap:8px;align-items:center;margin:4px 0}
 .bar{height:8px;border-radius:99px;background:#f1ebde;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
 .tip{margin-top:10px;padding:8px 10px;background:#fff7ed;border-radius:8px;color:#7c2d12}
+.ask{margin:8px 0 0 auto;max-width:88%;font:14px/1.4 system-ui,sans-serif;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 12px}
+.ask .row2{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ask input{flex:1;min-width:140px;padding:6px 10px;font:14px system-ui,sans-serif;border-radius:8px}
+.ask button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
+.ask button.fixb{background:var(--accent);color:#fff;border-color:var(--accent)}
+.ask .nf{color:var(--bad);margin-top:4px}
 .words{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif}
 .words h2{margin:0 0 8px;font:600 13px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
@@ -103,11 +112,11 @@ const KEY='linguabuddy.v2';
 const UI={
  en:{ph:'Write in Spanish… (e.g. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Send',clear:'Clear',sure:'Sure?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'You',
-  prog:'Your progress',words:'Words to try',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
+  askq:'Not sure about “{w}”? Tell me what it means in English and I\\'ll check the Spanish spelling.',askph:'English word…',fixb:'Fix spelling',skip:'Skip',nf:'I don\\'t have that word yet. Try another English word or check a dictionary.',res:'Spanish for “{e}”',corr:'Corrected',inf:'(infinitive; conjugate it for your subject)',prog:'Your progress',words:'Words to try',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
   llm:'LLM mode: natural replies',off:'Offline mode: template replies',err:'Something went wrong. Please try again.'},
  es:{ph:'Escribe en español… (p. ej. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Enviar',clear:'Borrar',sure:'¿Seguro?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'Tú',
-  prog:'Tu progreso',words:'Palabras para probar',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
+  askq:'¿No estás seguro de “{w}”? Dime qué significa en inglés y reviso la ortografía en español.',askph:'Palabra en inglés…',fixb:'Corregir',skip:'Omitir',nf:'Aún no tengo esa palabra. Prueba otra palabra en inglés o consulta un diccionario.',res:'Español para “{e}”',corr:'Corregido',inf:'(infinitivo; conjúgalo según el sujeto)',prog:'Tu progreso',words:'Palabras para probar',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
   llm:'Modo LLM: respuestas naturales',off:'Modo sin conexión: respuestas con plantillas',err:'Algo salió mal. Inténtalo de nuevo.'}
 };
 let META=null, MODE='offline';
@@ -126,6 +135,15 @@ function turnHTML(t){
   else if(d.notes&&d.notes.length) body='<ul>'+d.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>';
   h+='<div class="fix"><s>'+esc(t.text)+'</s><br><b>'+esc(d.corrected)+'</b>'+body+'</div>';
  } else h+='<div class="fix good">✓ '+esc(d.feedback||'')+'</div>';
+ const u=UI[S.lang],idx=S.turns.indexOf(t);
+ (t.res||[]).forEach(r=>{
+  h+='<div class="fix good">✓ '+esc(u.res.replace('{e}',r.english))+': <b>'+esc(r.display)+'</b>'+(r.is_verb?' <small>'+esc(u.inf)+'</small>':'')+
+   (r.example?'<br><i>'+esc(r.example)+'</i>':'')+(r.replaced?'<br>'+esc(u.corr)+': <b>'+esc(r.corrected)+'</b>':'')+'</div>';
+ });
+ const done=new Set((t.res||[]).map(r=>r.word.toLowerCase()).concat((t.skipped||[]).map(w=>w.toLowerCase())));
+ (d.unknown||[]).filter(w=>!done.has(w.toLowerCase())).forEach(w=>{
+  h+='<div class="ask" data-idx="'+idx+'" data-word="'+esc(w)+'"><div>'+esc(u.askq.replace('{w}',w))+'</div><div class="row2"><input placeholder="'+esc(u.askph)+'" autocomplete="off"><button class="fixb">'+esc(u.fixb)+'</button><button class="skipb">'+esc(u.skip)+'</button></div></div>';
+ });
  h+='<div class="who" style="margin-top:10px">LinguaBuddy</div><div class="bubble bot">'+esc(d.reply)+'</div>';
  return h;
 }
@@ -177,6 +195,24 @@ $('clear').addEventListener('click',()=>{
  if(!armed){b.textContent=UI[S.lang].sure;armed=setTimeout(()=>{armed=null;b.textContent=UI[S.lang].clear},3000);return}
  clearTimeout(armed);armed=null;S={lang:S.lang,turns:[],counts:{},total:0,clean:0,vocab:null};save();applyLang();loadVocab();
 });
+function redrawTurn(el,t){el.innerHTML=turnHTML(t);chat.scrollTop=Math.min(chat.scrollTop,chat.scrollHeight)}
+async function resolveAsk(box){
+ const idx=+box.dataset.idx,t=S.turns[idx],el=box.closest('.turn'),word=box.dataset.word;
+ const english=box.querySelector('input').value.trim();if(!english||!t)return;
+ try{
+  const r=await fetch('/api/define',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sentence:t.d.corrected,word,english})});
+  const d=await r.json();
+  if(!d.found){let n=box.querySelector('.nf');if(!n){n=document.createElement('div');n.className='nf';box.appendChild(n)}n.textContent=UI[S.lang].nf;return}
+  (t.res=t.res||[]).push(d);if(d.replaced)t.d.corrected=d.corrected;
+  S.counts.spelling=(S.counts.spelling||0)+1;save();redrawTurn(el,t);renderProgress();
+ }catch(e){}
+}
+chat.addEventListener('click',e=>{
+ const box=e.target.closest('.ask');if(!box)return;
+ if(e.target.classList.contains('fixb'))resolveAsk(box);
+ if(e.target.classList.contains('skipb')){const t=S.turns[+box.dataset.idx];(t.skipped=t.skipped||[]).push(box.dataset.word);save();redrawTurn(box.closest('.turn'),t)}
+});
+chat.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.ask')){e.preventDefault();resolveAsk(e.target.closest('.ask'))}});
 f.addEventListener('submit',async e=>{
  e.preventDefault();const text=m.value.trim();if(!text)return;
  m.value='';btn.disabled=true;
@@ -185,11 +221,11 @@ f.addEventListener('submit',async e=>{
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history,lang:S.lang})});
   if(!r.ok) throw new Error('http '+r.status);
   const d=await r.json();
-  const t={text,d:{reply:d.reply,feedback:d.feedback,notes:d.notes,corrected:d.corrected,changed:d.changed,mode:d.mode}};
-  S.turns.push(t);if(S.turns.length>50)S.turns.shift();
+  const t={text,d:{reply:d.reply,feedback:d.feedback,notes:d.notes,corrected:d.corrected,changed:d.changed,mode:d.mode,unknown:d.unknown||[]}};
+  S.turns.push(t);let shifted=false;if(S.turns.length>50){S.turns.shift();shifted=true}
   S.total++;if(!d.changed)S.clean++;if(d.vocab)S.vocab=d.vocab;
   (d.edits||[]).forEach(ed=>{S.counts[ed.category]=(S.counts[ed.category]||0)+1});
-  save();add(turnHTML(t));renderProgress();renderWords();
+  save();if(shifted)renderChat();else add(turnHTML(t));renderProgress();renderWords();
  }catch(err){add('<div class="fix">'+esc(UI[S.lang].err)+'</div>')}
  btn.disabled=false;m.focus();
 });
@@ -218,6 +254,16 @@ def api_meta():
 def api_vocab():
     """Words for a topic: /api/vocab?q=mi familia; without q, the word set of the day."""
     return jsonify(vocab.suggest((request.args.get("q") or "")[:200]))
+
+
+@app.post("/api/define")
+def api_define():
+    """The learner says what an unfamiliar word means in English; return the Spanish spelling."""
+    data = request.get_json(silent=True) or {}
+    sentence, word, english = (data.get(k) for k in ("sentence", "word", "english"))
+    if not all(isinstance(x, str) and x.strip() for x in (sentence, word, english)):
+        return jsonify({"error": "sentence, word and english are required"}), 400
+    return jsonify(get_bot().define(sentence[:1000], word[:60], english[:60]))
 
 
 @app.post("/api/chat")
