@@ -14,6 +14,7 @@ The lexicon comes from build_lexicon.py (train split only).
 """
 
 import json
+import re
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
@@ -129,6 +130,9 @@ def check_spelling(tokens):
     return out
 
 
+_FILLER = re.compile(r"^(e+h+m*|h+m+|u+m+|a+h+|o+h+|a+y+|j+a+[ja]*|j+e+[je]*|l+o+l+|o+k+|x+d+)$")
+
+
 def find_unknown(tokens, limit=1):
     """Words the chatbot cannot place: not in the vocabulary, no close spelling suggestion,
     not a name, not verb-like. The chatbot asks the learner what such a word means."""
@@ -138,6 +142,8 @@ def find_unknown(tokens, limit=1):
         low = t.lower()
         if (not t.isalpha() or len(t) < 3 or low in seen or words.get(low, 0) >= MIN_SPELL_COUNT
                 or low in COMMON_MISSPELLINGS or low.endswith(VERB_LIKE) or (t[:1].isupper() and i > 0)):
+            continue
+        if _FILLER.match(low) or re.search(r"(.)\1{2,}", low):    # "ehhh", "jajaja", "holaaa"
             continue
         if suggest_spelling(low):
             continue

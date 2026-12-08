@@ -143,3 +143,12 @@ def example_for(spanish: str):
             if es == spanish or bare(es) == bare(spanish):
                 return ex
     return None
+
+
+def es_to_en(spanish: str):
+    """English gloss for a Spanish word (first match in the list), or None."""
+    target = spanish.lower().strip()
+    for en, lst in EN2ES.items():
+        if any(bare(es).lower() == target for es in lst):
+            return en
+    return None

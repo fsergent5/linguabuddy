@@ -282,12 +282,13 @@ class LinguaBuddy:
             lang_name = "English" if lang == "en" else "Spanish"
             result = llm.llm_chat(self.client, history, message, notes, lang_name)
         if result:
-            reply, feedback, mode = result["reply"], result["feedback"], "llm"
+            reply, reply_en = result["reply"], result.get("reply_en", "")
+            feedback, mode = result["feedback"], "llm"
         else:
-            reply = self._offline_reply(message, corrected)
+            reply, reply_en = self._offline_reply(message, corrected)
             feedback = " ".join(notes) if notes else NO_CORRECTIONS[lang]
             mode = "offline"
-        return {"reply": reply, "feedback": feedback, "notes": notes, "corrected": corrected,
+        return {"reply": reply, "reply_en": reply_en, "feedback": feedback, "notes": notes, "corrected": corrected,
                 "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang,
                 "vocab": vocab.suggest(message),
                 "unknown": find_unknown(tokenize(corrected))}
@@ -314,7 +315,9 @@ class LinguaBuddy:
                 "corrected": fixed, "replaced": hit}
 
     @staticmethod
-    def _offline_reply(message: str, corrected: str = None) -> str:
+    def _offline_reply(message: str, corrected: str = None):
+        """(Spanish, English) reply."""
         known = lexicon()["words"]
         return offline_reply(message, corrected,
-                             lambda w: known.get(w.lower(), 0) >= MIN_SPELL_COUNT or w.lower() in bilingual.SPANISH_WORDS)
+                             lambda w: known.get(w.lower(), 0) >= MIN_SPELL_COUNT or w.lower() in bilingual.SPANISH_WORDS,
+                             bilingual.es_to_en)

@@ -30,10 +30,12 @@ CORRECT_SYSTEM = (
 CHAT_SYSTEM = (
     "You are LinguaBuddy, a friendly Spanish conversation partner for learners. "
     "You are given the learner's last message and a list of grammar edits already "
-    "detected by a separate correction model. Respond with a JSON object with two "
+    "detected by a separate correction model. Respond with a JSON object with three "
     "string fields:\n"
     '  "reply": a short, natural reply in simple Spanish (1-3 sentences) that continues '
     "the conversation and ends with a question;\n"
+    '  "reply_en": a natural English translation of "reply" (learners read it to check '
+    "their understanding);\n"
     '  "feedback": a warm, concise explanation (in {feedback_lang}) of the detected '
     "edits, one or two sentences each, naming the rule (e.g. accents, personal 'a', "
     "ser vs estar, agreement). If no edits were detected, praise the message briefly.\n"
@@ -68,7 +70,7 @@ def llm_correct(client, sentence: str, model: str = DEFAULT_MODEL) -> str:
 
 
 def parse_chat_json(text: str):
-    """Extract {"reply","feedback"} from a model response; None if it cannot be parsed."""
+    """Extract {"reply","reply_en","feedback"} from a model response; None if it cannot be parsed."""
     m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         return None
@@ -78,12 +80,13 @@ def parse_chat_json(text: str):
         return None
     if not isinstance(data, dict) or "reply" not in data:
         return None
-    return {"reply": str(data["reply"]), "feedback": str(data.get("feedback", ""))}
+    return {"reply": str(data["reply"]), "reply_en": str(data.get("reply_en", "")),
+            "feedback": str(data.get("feedback", ""))}
 
 
 def llm_chat(client, history, user_message, edit_descriptions, feedback_lang="English",
              model: str = DEFAULT_MODEL):
-    """Return {"reply","feedback"} or None on any failure."""
+    """Return {"reply","reply_en","feedback"} or None on any failure."""
     msgs = []
     for turn in history[-6:]:
         msgs.append({"role": "user", "content": turn["user"]})

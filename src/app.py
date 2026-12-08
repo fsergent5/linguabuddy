@@ -88,6 +88,7 @@ button.send:hover{background:var(--accent2)}button.send:disabled{opacity:.5;curs
 .ask button{padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}
 .ask button.fixb{background:var(--accent);color:#fff;border-color:var(--accent)}
 .ask .nf{color:var(--bad);margin-top:4px}
+.en{margin:4px 0 0 4px;max-width:88%;font:13px/1.4 system-ui,sans-serif;color:var(--muted)}
 .words{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,sans-serif}
 .words h2{margin:0 0 8px;font:600 13px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .words ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
@@ -99,7 +100,7 @@ button.send:hover{background:var(--accent2)}button.send:disabled{opacity:.5;curs
 <header><h1>Lingua<span>Buddy</span></h1>
 <div class="tools"><span id="mode" class="badge">…</span>
 <span class="seg" role="group" aria-label="Feedback language"><button id="l-en" aria-pressed="true">EN</button><button id="l-es" aria-pressed="false">ES</button></span>
-<button id="clear" class="ghost"></button></div></header>
+<button id="tr" class="ghost"></button><button id="clear" class="ghost"></button></div></header>
 <main>
 <div id="chat"></div>
 <form id="f"><input id="m" autocomplete="off" autofocus><button id="send" class="send"></button></form>
@@ -112,20 +113,21 @@ const KEY='linguabuddy.v2';
 const UI={
  en:{ph:'Write in Spanish… (e.g. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Send',clear:'Clear',sure:'Sure?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'You',
-  askq:'Not sure about “{w}”? Tell me what it means in English and I\\'ll check the Spanish spelling.',askph:'English word…',fixb:'Fix spelling',skip:'Skip',nf:'I don\\'t have that word yet. Try another English word or check a dictionary.',res:'Spanish for “{e}”',corr:'Corrected',inf:'(infinitive; conjugate it for your subject)',prog:'Your progress',words:'Words to try',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
+  askq:'Not sure about “{w}”? Tell me what it means in English and I\\'ll check the Spanish spelling.',askph:'English word…',fixb:'Fix spelling',skip:'Skip',nf:'I don\\'t have that word yet. Try another English word or check a dictionary.',res:'Spanish for “{e}”',corr:'Corrected',inf:'(infinitive; conjugate it for your subject)',tr1:'English: on',tr0:'English: off',greeten:'Hi! I\\'m LinguaBuddy. Write something in Spanish and I\\'ll help you correct it. How are you today?',prog:'Your progress',words:'Words to try',msgs:'Messages',clean:'without corrections',none:'No mistakes tracked yet. Send a message!',tip:'Tip',
   llm:'LLM mode: natural replies',off:'Offline mode: template replies',err:'Something went wrong. Please try again.'},
  es:{ph:'Escribe en español… (p. ej. Yo soy muy cansado porque mi mama trabaja mucho)',send:'Enviar',clear:'Borrar',sure:'¿Seguro?',
   greet:'¡Hola! Soy LinguaBuddy. Escríbeme algo en español y te ayudo a corregirlo. ¿Cómo estás hoy?',you:'Tú',
-  askq:'¿No estás seguro de “{w}”? Dime qué significa en inglés y reviso la ortografía en español.',askph:'Palabra en inglés…',fixb:'Corregir',skip:'Omitir',nf:'Aún no tengo esa palabra. Prueba otra palabra en inglés o consulta un diccionario.',res:'Español para “{e}”',corr:'Corregido',inf:'(infinitivo; conjúgalo según el sujeto)',prog:'Tu progreso',words:'Palabras para probar',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
+  askq:'¿No estás seguro de “{w}”? Dime qué significa en inglés y reviso la ortografía en español.',askph:'Palabra en inglés…',fixb:'Corregir',skip:'Omitir',nf:'Aún no tengo esa palabra. Prueba otra palabra en inglés o consulta un diccionario.',res:'Español para “{e}”',corr:'Corregido',inf:'(infinitivo; conjúgalo según el sujeto)',tr1:'Inglés: sí',tr0:'Inglés: no',greeten:'Hi! I\\'m LinguaBuddy. Write something in Spanish and I\\'ll help you correct it. How are you today?',prog:'Tu progreso',words:'Palabras para probar',msgs:'Mensajes',clean:'sin correcciones',none:'Aún no hay errores registrados. ¡Escribe un mensaje!',tip:'Consejo',
   llm:'Modo LLM: respuestas naturales',off:'Modo sin conexión: respuestas con plantillas',err:'Algo salió mal. Inténtalo de nuevo.'}
 };
 let META=null, MODE='offline';
-let S={lang:'en',turns:[],counts:{},total:0,clean:0,vocab:null};
+let S={lang:'en',turns:[],counts:{},total:0,clean:0,vocab:null,showEn:true};
 try{const raw=localStorage.getItem(KEY);if(raw){const d=JSON.parse(raw);if(d&&Array.isArray(d.turns)){S=Object.assign(S,d)}}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
 const chat=$('chat'),f=$('f'),m=$('m'),btn=$('send');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function enLine(t){return (S.showEn!==false&&t)?'<div class="en">🇬🇧 '+esc(t)+'</div>':''}
 function turnHTML(t){
  let h='<div class="who" style="text-align:right">'+esc(UI[S.lang].you)+'</div><div class="bubble user">'+esc(t.text)+'</div>';
  const d=t.d;
@@ -144,13 +146,13 @@ function turnHTML(t){
  (d.unknown||[]).filter(w=>!done.has(w.toLowerCase())).forEach(w=>{
   h+='<div class="ask" data-idx="'+idx+'" data-word="'+esc(w)+'"><div>'+esc(u.askq.replace('{w}',w))+'</div><div class="row2"><input placeholder="'+esc(u.askph)+'" autocomplete="off"><button class="fixb">'+esc(u.fixb)+'</button><button class="skipb">'+esc(u.skip)+'</button></div></div>';
  });
- h+='<div class="who" style="margin-top:10px">LinguaBuddy</div><div class="bubble bot">'+esc(d.reply)+'</div>';
+ h+='<div class="who" style="margin-top:10px">LinguaBuddy</div><div class="bubble bot">'+esc(d.reply)+'</div>'+enLine(d.reply_en);
  return h;
 }
 function add(html){const d=document.createElement('div');d.className='turn';d.innerHTML=html;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
 function renderChat(){
  chat.innerHTML='';
- add('<div class="who">LinguaBuddy</div><div class="bubble bot">'+esc(UI[S.lang].greet)+'</div>');
+ add('<div class="who">LinguaBuddy</div><div class="bubble bot">'+esc(UI[S.lang].greet)+'</div>'+enLine(UI[S.lang].greeten));
  S.turns.forEach(t=>add(turnHTML(t)));
 }
 function renderProgress(){
@@ -183,17 +185,18 @@ function loadVocab(){
 }
 function applyLang(){
  const u=UI[S.lang];
- m.placeholder=u.ph;btn.textContent=u.send;$('clear').textContent=u.clear;
+ m.placeholder=u.ph;btn.textContent=u.send;$('clear').textContent=u.clear;$('tr').textContent=S.showEn!==false?u.tr1:u.tr0;
  $('l-en').setAttribute('aria-pressed',S.lang==='en');$('l-es').setAttribute('aria-pressed',S.lang==='es');
  $('mode').textContent=MODE==='llm'?u.llm:u.off;$('mode').className='badge '+(MODE==='llm'?'llm':'');
  renderChat();renderProgress();renderWords();
 }
 ['en','es'].forEach(l=>$('l-'+l).addEventListener('click',()=>{S.lang=l;save();applyLang()}));
+$('tr').addEventListener('click',()=>{S.showEn=S.showEn===false;save();applyLang()});
 let armed=null;
 $('clear').addEventListener('click',()=>{
  const b=$('clear');
  if(!armed){b.textContent=UI[S.lang].sure;armed=setTimeout(()=>{armed=null;b.textContent=UI[S.lang].clear},3000);return}
- clearTimeout(armed);armed=null;S={lang:S.lang,turns:[],counts:{},total:0,clean:0,vocab:null};save();applyLang();loadVocab();
+ clearTimeout(armed);armed=null;S={lang:S.lang,showEn:S.showEn,turns:[],counts:{},total:0,clean:0,vocab:null};save();applyLang();loadVocab();
 });
 function redrawTurn(el,t){el.innerHTML=turnHTML(t);chat.scrollTop=Math.min(chat.scrollTop,chat.scrollHeight)}
 async function resolveAsk(box){
@@ -221,7 +224,7 @@ f.addEventListener('submit',async e=>{
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:text,history,lang:S.lang})});
   if(!r.ok) throw new Error('http '+r.status);
   const d=await r.json();
-  const t={text,d:{reply:d.reply,feedback:d.feedback,notes:d.notes,corrected:d.corrected,changed:d.changed,mode:d.mode,unknown:d.unknown||[]}};
+  const t={text,d:{reply:d.reply,feedback:d.feedback,notes:d.notes,corrected:d.corrected,changed:d.changed,mode:d.mode,unknown:d.unknown||[],reply_en:d.reply_en||''}};
   S.turns.push(t);let shifted=false;if(S.turns.length>50){S.turns.shift();shifted=true}
   S.total++;if(!d.changed)S.clean++;if(d.vocab)S.vocab=d.vocab;
   (d.edits||[]).forEach(ed=>{S.counts[ed.category]=(S.counts[ed.category]||0)+1});

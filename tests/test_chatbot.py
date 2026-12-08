@@ -157,3 +157,23 @@ def test_offline_reply_responds_to_what_was_written(bot):
     # the fallback echoes the learner's own words instead of a canned question
     assert "parque" in r("Quiero caminar por el parque central.")
     assert r("Quiero caminar por el parque central.") != r("ehhh")
+
+
+def test_every_offline_reply_has_an_english_translation(bot):
+    for m in ["ehhh", "hola", "gracias", "adiós", "Estoy muy cansado.", "Mi familia es grande.",
+              "Ayer fui al parque.", "¿Cómo te llamas?", "Quiero caminar por el parque central."]:
+        r = bot.respond(m)
+        assert r["reply"] and r["reply_en"] and r["reply_en"] != r["reply"], m
+    assert "tired" in bot.respond("Estoy muy cansado.")["reply_en"]
+
+
+def test_api_returns_reply_en():
+    import app as app_module
+    d = app_module.app.test_client().post("/api/chat", json={"message": "Mi familia es grande."}).get_json()
+    assert d["reply_en"].startswith("How nice")
+
+
+def test_filler_does_not_trigger_unfamiliar_word_prompt(bot):
+    for m in ["ehhh", "hmm", "jajaja", "holaaa"]:
+        assert bot.respond(m)["unknown"] == [], m
+    assert bot.respond("Mi blorf es grande.")["unknown"] == ["blorf"]

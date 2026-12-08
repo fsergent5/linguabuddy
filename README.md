@@ -51,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 46 tests
+python -m pytest tests -q       # 50 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -105,6 +105,12 @@ are translated automatically. Limits: the list is small, so many valid answers a
 found, and about one in five *correct* sentences from the dev set contains a rare real word
 that triggers the (skippable) prompt.
 
+## English translations
+
+Every chatbot reply is shown in Spanish with an English translation underneath (offline
+replies are written as Spanish/English pairs in `src/replies.py`; in LLM mode the model
+returns a `reply_en` field). The **English: on/off** button hides or shows the translations.
+
 ## Web demo features
 
 * **EN / ES feedback toggle**: explanations, category labels and study tips switch language
@@ -121,7 +127,7 @@ that triggers the (skippable) prompt.
 src/        replies, data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      46 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      50 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

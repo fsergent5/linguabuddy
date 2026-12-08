@@ -20,8 +20,9 @@ class FakeClient:
 
 
 def test_parse_chat_json_handles_extra_text():
-    out = llm.parse_chat_json('Claro: {"reply": "¡Hola!", "feedback": "Bien."} gracias')
-    assert out == {"reply": "¡Hola!", "feedback": "Bien."}
+    out = llm.parse_chat_json('Claro: {"reply": "¡Hola!", "reply_en": "Hi!", "feedback": "Bien."} gracias')
+    assert out == {"reply": "¡Hola!", "reply_en": "Hi!", "feedback": "Bien."}
+    assert llm.parse_chat_json('{"reply": "Hola"}')["reply_en"] == ""
 
 
 def test_parse_chat_json_rejects_garbage():
