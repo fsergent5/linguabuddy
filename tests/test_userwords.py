@@ -52,3 +52,10 @@ def test_accents_are_restored_for_words_from_the_word_lists():
     bot = LinguaBuddy(use_llm=False)
     assert bot.respond("Vi un tiburon en la playa.")["corrected"] == "Vi un tiburón en la playa."
     assert bot.respond("Mi abogado vive aqui.")["corrected"] == "Mi abogado vive aquí."
+
+
+def test_spanish_words_that_look_like_english_are_not_translated():
+    from chatbot import LinguaBuddy
+    bot = LinguaBuddy(use_llm=False)
+    assert "red" in bot.respond("La red es lenta hoy.")["corrected"]       # Spanish "red" (network), not English "red"
+    assert "once" in bot.respond("Tengo once años.")["corrected"]

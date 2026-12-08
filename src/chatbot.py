@@ -249,7 +249,8 @@ class LinguaBuddy:
             etoks, changed = tokenize(fixed), []
             for k, t in enumerate(etoks):
                 low = t.lower()
-                if t.isalpha() and len(t) >= 3 and known.get(low, 0) < MIN_SPELL_COUNT:
+                if (t.isalpha() and len(t) >= 3 and known.get(low, 0) < MIN_SPELL_COUNT
+                        and low not in bilingual.spanish_words()):
                     options = bilingual.translate(low)
                     if options and bilingual.bare(options[0]).lower() != low:
                         new = match_case(t, bilingual.bare(options[0]))

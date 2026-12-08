@@ -3,9 +3,9 @@
  "n_sentences": 6268,
  "standalone": {
   "spelling": {
-   "edits": 851,
-   "correct": 314,
-   "precision": 0.369,
+   "edits": 856,
+   "correct": 321,
+   "precision": 0.375,
    "sample_wrong": [
     "almuerzos -> almuerzo  | Ellas rápidamente son amigas, y mi mamá compartió cenas, almuerzos, y ",
     "panes -> planes  | En todo, ella horneó las tartas, los panes, las galletas con chocolate",
@@ -76,22 +76,22 @@
   ]
  },
  "learned_plus_extras": {
-  "tp": 1581,
-  "fp": 2354,
-  "fn": 7537,
-  "precision": 0.4018,
-  "recall": 0.1734,
-  "f0.5": 0.318,
+  "tp": 1588,
+  "fp": 2351,
+  "fn": 7530,
+  "precision": 0.4031,
+  "recall": 0.1742,
+  "f0.5": 0.3192,
   "ci95": [
-   0.3054,
-   0.3314
+   0.3067,
+   0.3325
   ]
  },
  "paired_gain": {
-  "mean": 0.031,
+  "mean": 0.0322,
   "ci95": [
-   0.0245,
-   0.0379
+   0.0254,
+   0.0393
   ]
  }
 }
