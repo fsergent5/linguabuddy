@@ -202,7 +202,7 @@ def check_adjective_agreement(tokens):
         if j >= len(tokens):
             continue
         adj = tokens[j].lower()
-        if not adj.isalpha() or (lex["muy"].get(adj, 0) < 2 and not (j == i + 1 and adj[-1] in "oa")):
+        if not adj.isalpha() or len(adj) < 4 or (lex["muy"].get(adj, 0) < 2 and not (j == i + 1 and adj[-1] in "oa")):
             continue
         if j == i + 1 and lex["muy"].get(adj, 0) < 2:
             continue
