@@ -107,6 +107,74 @@ TEMPLATES = {
     },
 }
 
+LANGS = ("en", "es")
+
+# Short names for each edit category (used by the progress panel).
+LABELS = {
+    "en": {
+        "accent": "Accents", "comma": "Commas", "comma_extra": "Extra commas",
+        "personal_a": "Personal \"a\"", "pronoun_drop": "Subject pronouns",
+        "ser_estar": "Ser vs. estar", "agreement": "Agreement",
+        "article_missing": "Missing articles", "article_extra": "Extra articles",
+        "preposition": "Prepositions", "word_missing": "Missing words",
+        "insert_other": "Missing words", "delete_other": "Extra words",
+        "replace_other": "Word choice",
+    },
+    "es": {
+        "accent": "Tildes", "comma": "Comas", "comma_extra": "Comas de más",
+        "personal_a": "\"a\" personal", "pronoun_drop": "Pronombres sujeto",
+        "ser_estar": "Ser y estar", "agreement": "Concordancia",
+        "article_missing": "Artículos que faltan", "article_extra": "Artículos de más",
+        "preposition": "Preposiciones", "word_missing": "Palabras que faltan",
+        "insert_other": "Palabras que faltan", "delete_other": "Palabras de más",
+        "replace_other": "Elección de palabras",
+    },
+}
+
+# One-line study tip per category, shown for the learner's most frequent mistake.
+TIPS = {
+    "en": {
+        "accent": "Words stressed on the last syllable take an accent when they end in a vowel, n or s (también, canción). Question words always do (qué, cómo).",
+        "comma": "Put a comma before conjunctions like \"pero\" and after an introductory phrase (\"Ayer, fui al cine\").",
+        "comma_extra": "Spanish uses fewer commas than English before \"y\" and \"o\" in a simple list.",
+        "personal_a": "Use \"a\" before a specific person who receives the action: \"veo a Ana\", \"visito a mi abuela\".",
+        "pronoun_drop": "The verb ending already shows who acts, so yo/tú/ella are mostly for emphasis.",
+        "ser_estar": "Estar for states and locations (\"estoy cansado\", \"está en casa\"); ser for identity, traits and origin.",
+        "agreement": "Articles and adjectives must match the noun in gender and number (\"la casa blanca\").",
+        "article_missing": "Spanish often needs an article where English has none (\"la vida es corta\").",
+        "article_extra": "Spanish drops the article before professions and after \"ser\" (\"es profesora\").",
+        "preposition": "Prepositions rarely translate one-to-one; learn them with the verb (\"pensar en\", \"soñar con\").",
+        "word_missing": "Check small connecting words such as \"que\", \"de\" and \"se\".",
+        "insert_other": "Check small connecting words such as \"que\", \"de\" and \"se\".",
+        "delete_other": "Try shorter sentences; extra words often come from translating word by word.",
+        "replace_other": "Read the corrected wording aloud; these are usually vocabulary or style choices.",
+    },
+    "es": {
+        "accent": "Las palabras agudas llevan tilde si terminan en vocal, n o s (también, canción). Las palabras interrogativas siempre (qué, cómo).",
+        "comma": "Escribe coma antes de conjunciones como \"pero\" y después de una frase introductoria (\"Ayer, fui al cine\").",
+        "comma_extra": "En español se usan menos comas que en inglés antes de \"y\" y \"o\" en una lista simple.",
+        "personal_a": "Usa \"a\" antes de una persona concreta que recibe la acción: \"veo a Ana\", \"visito a mi abuela\".",
+        "pronoun_drop": "La terminación del verbo ya indica quién actúa; yo/tú/ella se usan sobre todo para enfatizar.",
+        "ser_estar": "Estar para estados y lugares (\"estoy cansado\", \"está en casa\"); ser para identidad, rasgos y origen.",
+        "agreement": "Artículos y adjetivos concuerdan con el sustantivo en género y número (\"la casa blanca\").",
+        "article_missing": "El español suele necesitar un artículo donde el inglés no lo usa (\"la vida es corta\").",
+        "article_extra": "El español omite el artículo ante profesiones y después de \"ser\" (\"es profesora\").",
+        "preposition": "Las preposiciones casi nunca se traducen palabra por palabra; apréndelas con el verbo (\"pensar en\", \"soñar con\").",
+        "word_missing": "Revisa las palabras pequeñas de enlace como \"que\", \"de\" y \"se\".",
+        "insert_other": "Revisa las palabras pequeñas de enlace como \"que\", \"de\" y \"se\".",
+        "delete_other": "Prueba con frases más cortas; las palabras de más suelen venir de traducir palabra por palabra.",
+        "replace_other": "Lee en voz alta la versión corregida; suelen ser elecciones de vocabulario o de estilo.",
+    },
+}
+
+NO_CORRECTIONS = {"en": "No corrections needed. Great job!", "es": "¡Sin correcciones! Muy bien."}
+
+
+def meta() -> dict:
+    """Labels and tips for the UI's progress panel (both languages)."""
+    return {"langs": list(LANGS), "labels": LABELS, "tips": TIPS, "no_corrections": NO_CORRECTIONS}
+
+
 OFFLINE_FOLLOWUPS = [
     (("famil", "mamá", "papá", "hermano", "hermana", "madre", "padre"),
      "¡Qué bien! Cuéntame más sobre tu familia. ¿Qué hacen juntos los fines de semana?"),
@@ -169,25 +237,24 @@ class LinguaBuddy:
         return tpl.format(old=edit["old"], new=edit["new"])
 
     # -- full turn --------------------------------------------------------------
-    def respond(self, message: str, history=None):
+    def respond(self, message: str, history=None, lang=None):
+        """One chat turn. `lang` ("en" or "es") overrides the feedback language for this call."""
         history = history or []
+        lang = lang if lang in LANGS else self.feedback_lang
         corrected, edits = self.check(message)
-        descriptions = [self.describe(e) for e in edits]
+        notes = [self.describe(e, lang) for e in edits]
         result = None
         if self.client:
-            lang_name = "English" if self.feedback_lang == "en" else "Spanish"
-            result = llm.llm_chat(self.client, history, message, descriptions, lang_name)
+            lang_name = "English" if lang == "en" else "Spanish"
+            result = llm.llm_chat(self.client, history, message, notes, lang_name)
         if result:
             reply, feedback, mode = result["reply"], result["feedback"], "llm"
         else:
             reply = self._offline_reply(message)
-            if descriptions:
-                feedback = " ".join(descriptions)
-            else:
-                feedback = "No corrections needed. Great job!" if self.feedback_lang == "en" else "¡Sin correcciones! Muy bien."
+            feedback = " ".join(notes) if notes else NO_CORRECTIONS[lang]
             mode = "offline"
-        return {"reply": reply, "feedback": feedback, "corrected": corrected,
-                "changed": corrected != message.strip(), "edits": edits, "mode": mode}
+        return {"reply": reply, "feedback": feedback, "notes": notes, "corrected": corrected,
+                "changed": corrected != message.strip(), "edits": edits, "mode": mode, "lang": lang}
 
     @staticmethod
     def _offline_reply(message: str) -> str:

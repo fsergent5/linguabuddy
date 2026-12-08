@@ -49,7 +49,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 25 tests
+python -m pytest tests -q       # 31 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -67,13 +67,23 @@ works right after `pip install` without retraining.
 4. **Chatbot** (`chatbot.py`, `llm.py`, `app.py`): corrections from the model + rule fixes,
    edit explanations from templates, replies from an LLM when a key is set.
 
+## Web demo features
+
+* **EN / ES feedback toggle**: explanations, category labels and study tips switch language
+  (`/api/chat` accepts `"lang": "en" | "es"`; unknown values fall back to the default).
+* **Progress panel**: counts your mistakes by category, shows the top five and a study tip
+  for the most frequent one (`/api/meta` serves the bilingual labels and tips).
+* **Saved history**: chat, language and progress persist across reloads in the browser's
+  localStorage; **Clear** resets them. Nothing about a learner is stored on the server.
+  Explanations already shown keep the language they were generated in.
+
 ## Repository layout
 
 ```
 src/        data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      25 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      31 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

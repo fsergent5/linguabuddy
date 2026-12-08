@@ -65,3 +65,37 @@ def test_api_endpoints():
     assert r.status_code == 200
     d = r.get_json()
     assert d["corrected"] == "Mi mamá es amable." and d["reply"]
+
+
+def test_feedback_language_toggle(bot):
+    en = bot.respond("Mi mama es amable.", lang="en")
+    es = bot.respond("Mi mama es amable.", lang="es")
+    assert en["lang"] == "en" and es["lang"] == "es"
+    assert en["corrected"] == es["corrected"]
+    assert en["feedback"] != es["feedback"]
+    assert en["notes"] and es["notes"]
+    assert bot.respond("Mi mamá es amable.", lang="es")["feedback"].startswith("¡Sin correcciones")
+
+
+def test_invalid_lang_falls_back_to_default(bot):
+    assert bot.respond("Mi mama es amable.", lang="fr")["lang"] == bot.feedback_lang
+
+
+def test_meta_covers_every_category_in_both_languages():
+    from chatbot import LANGS, meta
+    m = meta()
+    assert set(m["langs"]) == set(LANGS)
+    for lang in LANGS:
+        assert set(m["labels"][lang]) == set(m["tips"][lang])
+        assert m["no_corrections"][lang]
+    assert set(m["labels"]["en"]) == set(m["labels"]["es"])
+
+
+def test_api_meta_and_lang():
+    import app as app_module
+    client = app_module.app.test_client()
+    assert "labels" in client.get("/api/meta").get_json()
+    r = client.post("/api/chat", json={"message": "Mi mama es amable.", "lang": "es"})
+    assert r.get_json()["lang"] == "es" and r.get_json()["edits"]
+    r = client.post("/api/chat", json={"message": "Mi mama es amable.", "lang": 5})
+    assert r.status_code == 200
