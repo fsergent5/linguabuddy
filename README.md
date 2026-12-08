@@ -51,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 38 tests
+python -m pytest tests -q       # 41 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -79,16 +79,20 @@ Verb endings run before the learned model (it would otherwise delete the pronoun
 | Test set (6,268 sentences) | P | R | F0.5 | 95% CI |
 |---|---|---|---|---|
 | Learned corrector | 0.398 | 0.136 | 0.287 | [0.275, 0.300] |
-| + extra checkers | 0.400 | 0.172 | **0.316** | [0.304, 0.330] |
+| + extra checkers | 0.401 | 0.173 | **0.318** | [0.305, 0.331] |
 
-Paired bootstrap gain: +0.029, 95% CI [0.023, 0.036]. Standalone exact-match precision per
-checker (test): spelling 0.35 (786 edits), nouns 0.48, adjectives 0.41, verbs 0.13 (16 edits).
+Paired bootstrap gain: +0.031, 95% CI [0.024, 0.038]. Standalone exact-match precision per
+checker (test): spelling 0.37 (855 edits), nouns 0.48, adjectives 0.41, verbs 0.13 (16 edits).
 These understate true precision because instructors corrected only some errors (e.g. a
 correct "los montañas" -> "las montañas" is scored wrong when they changed something else),
 and verb forms are often wrong only because the learner meant a past tense. The rules were
 tuned on dev (two rounds) and then run once on test; results in `results/extras_test.json`.
 Known weaknesses: the 12k-word vocabulary can flag rare real words, and verb agreement only
 covers about 50 common present-tense verbs.
+
+The extras also include about 90 hard-coded common beginner misspellings (missing h, b/v,
+ll/y, ñ, joined words) and `src/vocab.py`, a hand-written list of ~100 intermediate (A2-B1)
+words in 10 topics that the demo suggests in a "Words to try" panel based on what you wrote.
 
 ## Web demo features
 
@@ -106,7 +110,7 @@ covers about 50 common present-tense verbs.
 src/        data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      38 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      41 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures
