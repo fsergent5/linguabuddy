@@ -145,3 +145,15 @@ def test_api_define():
     d = c.post("/api/define", json={"sentence": "Mi blorf es grande.", "word": "blorf", "english": "cat"}).get_json()
     assert d["found"] and d["corrected"] == "Mi gato es grande."
     assert c.post("/api/define", json={"sentence": "x"}).status_code == 400
+
+
+def test_offline_reply_responds_to_what_was_written(bot):
+    r = lambda m: bot.respond(m)["reply"]
+    assert "frase completa" in r("ehhh") and "frase completa" in r("hmm")
+    assert "Hola" in r("hola") and "Hasta luego" in r("adiós") and "De nada" in r("gracias")
+    assert "cansado" in r("Estoy muy cansado.")
+    assert "familia" in r("Mi familia es grande.")
+    assert "gracias" in r("Hola, ¿cómo estás?").lower()
+    # the fallback echoes the learner's own words instead of a canned question
+    assert "parque" in r("Quiero caminar por el parque central.")
+    assert r("Quiero caminar por el parque central.") != r("ehhh")

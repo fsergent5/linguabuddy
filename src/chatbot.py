@@ -29,6 +29,7 @@ import llm  # noqa: E402
 from edits import get_edits, render_like_source, tokenize  # noqa: E402
 from extras import run_extras  # noqa: E402
 import bilingual  # noqa: E402
+from replies import offline_reply  # noqa: E402
 import vocab  # noqa: E402
 from extras import find_unknown, lexicon, match_case, MIN_SPELL_COUNT  # noqa: E402
 from learned_corrector import LearnedCorrector  # noqa: E402,F401  (needed to unpickle)
@@ -193,25 +194,6 @@ def meta() -> dict:
     return {"langs": list(LANGS), "labels": LABELS, "tips": TIPS, "no_corrections": NO_CORRECTIONS}
 
 
-OFFLINE_FOLLOWUPS = [
-    (("famil", "mamá", "papá", "hermano", "hermana", "madre", "padre"),
-     "¡Qué bien! Cuéntame más sobre tu familia. ¿Qué hacen juntos los fines de semana?"),
-    (("comida", "comer", "cocin", "restaurante", "cena", "desayuno"),
-     "¡Qué rico! ¿Cuál es tu comida favorita y quién la prepara?"),
-    (("viaj", "vacacion", "playa", "ciudad", "país", "avión"),
-     "¡Qué interesante! ¿A dónde te gustaría viajar el próximo año y por qué?"),
-    (("trabaj", "oficina", "jefe", "empleo"),
-     "Entiendo. ¿Qué es lo que más te gusta de tu trabajo?"),
-    (("universidad", "clase", "estudi", "tarea", "examen"),
-     "¡Muy bien! ¿Qué materia te gusta más y por qué?"),
-    (("perro", "gato", "mascota", "animal"),
-     "¡Me encantan los animales! ¿Cómo se llama tu mascota y cómo es?"),
-    (("música", "canción", "película", "libro", "serie"),
-     "¡Qué buen gusto! ¿Qué te gustaría recomendarme?"),
-]
-OFFLINE_DEFAULT = "¡Muy bien! Cuéntame más: ¿qué hiciste ayer y cómo te sentiste?"
-
-
 class LinguaBuddy:
     def __init__(self, model_path=None, use_llm=True, feedback_lang="en"):
         self.model = joblib.load(model_path or ROOT / "models/learned_corrector.joblib")
@@ -302,7 +284,7 @@ class LinguaBuddy:
         if result:
             reply, feedback, mode = result["reply"], result["feedback"], "llm"
         else:
-            reply = self._offline_reply(message)
+            reply = self._offline_reply(message, corrected)
             feedback = " ".join(notes) if notes else NO_CORRECTIONS[lang]
             mode = "offline"
         return {"reply": reply, "feedback": feedback, "notes": notes, "corrected": corrected,
@@ -332,9 +314,7 @@ class LinguaBuddy:
                 "corrected": fixed, "replaced": hit}
 
     @staticmethod
-    def _offline_reply(message: str) -> str:
-        low = message.lower()
-        for keys, reply in OFFLINE_FOLLOWUPS:
-            if any(k in low for k in keys):
-                return reply
-        return OFFLINE_DEFAULT
+    def _offline_reply(message: str, corrected: str = None) -> str:
+        known = lexicon()["words"]
+        return offline_reply(message, corrected,
+                             lambda w: known.get(w.lower(), 0) >= MIN_SPELL_COUNT or w.lower() in bilingual.SPANISH_WORDS)
