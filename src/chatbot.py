@@ -330,5 +330,5 @@ class LinguaBuddy:
         """(Spanish, English) reply."""
         known = lexicon()["words"]
         return offline_reply(message, corrected,
-                             lambda w: known.get(w.lower(), 0) >= MIN_SPELL_COUNT or w.lower() in bilingual.SPANISH_WORDS,
+                             lambda w: known.get(w.lower(), 0) >= MIN_SPELL_COUNT or w.lower() in bilingual.spanish_words(),
                              bilingual.es_to_en)

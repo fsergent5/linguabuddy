@@ -108,7 +108,7 @@ def test_vocab_suggestions_follow_topic_and_skip_used_words():
     assert all({"es", "en", "example"} <= set(w) for w in v["words"])
     used = vocab.suggest("Me gusta el pariente y el sobrino y la suegra y crecer")
     assert not {"el pariente", "el sobrino", "la suegra"} & {w["es"] for w in used["words"][:4]}
-    assert vocab.suggest("hola")["theme"] == "general"
+    assert vocab.suggest("hola")["theme"] in ("general", "mine")   # "mine" when data/my_words.csv exists
 
 
 def test_vocab_in_chat_and_api():

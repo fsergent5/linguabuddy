@@ -51,7 +51,7 @@ ANTHROPIC_API_KEY=... python src/app.py   # LLM mode: natural replies + warm fee
 # 4. Optional: zero-shot LLM baseline on a fixed 500-sentence test subset
 ANTHROPIC_API_KEY=... python src/run_llm_baseline.py && python src/run_eval.py
 
-python -m pytest tests -q       # 54 tests
+python -m pytest tests -q       # 58 tests
 ```
 
 The trained model (`models/learned_corrector.joblib`, 8 MB) is committed, so the web demo
@@ -121,8 +121,15 @@ returns a `reply_en` field). The **English: on/off** button hides or shows the t
   Spanish/English `replies`, and optional `words` for the "Words to try" panel. The file ships
   with examples for ser vs. estar, preterite vs. imperfect and por vs. para. `goals` is a list
   of plain-English notes that is sent to the AI in LLM mode.
-* **Add vocabulary** to `src/bilingual.py` (`_DATA`, one `english|spanish` pair per entry) or
-  `src/vocab.py` (`THEMES`) to extend the translations and word suggestions.
+* **Add lots of vocabulary** with `data/my_words.csv` (about 190 intermediate words ship with
+  it). One word per row: `spanish,english,example,theme` (nouns with their article, verbs as
+  infinitives, example and theme optional). Save the file and send a message; no restart.
+  Your words are used for translations ("how do you say…?"), the "Words to try" panel (name a
+  theme in your message to get that theme's words) and the spelling checker.
+* **Import a whole list** from Anki, Quizlet, Excel or Google Sheets (export as text/CSV/TSV,
+  two columns): `python src/import_words.py export.txt --theme travel` (add
+  `--english-first` if English is the first column, `--replace` to overwrite). Duplicates are
+  skipped. The built-in lists live in `src/bilingual.py` and `src/vocab.py`.
 
 ## Web demo features
 
@@ -137,10 +144,10 @@ returns a `reply_en` field). The **English: on/off** button hides or shows the t
 ## Repository layout
 
 ```
-src/        replies, questions, custom_topics, bilingual, vocab, data_prep, edits, learned_corrector, train, run_eval, error_analysis,
+src/        replies, questions, custom_topics, userwords, import_words, bilingual, vocab, data_prep, edits, learned_corrector, train, run_eval, error_analysis,
             significance, chatbot, llm, run_llm_baseline, app, rule_based_checker,
             languagetool_checker (not run), evaluate (original placeholder)
-tests/      54 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
+tests/      58 tests (edits/scorer, LLM wrapper with a fake client, chatbot, Flask API)
 models/     trained models        results/  metrics, training log (v1 = before the tagging fix)
 data/       10 sample sentences (processed splits are regenerated, not committed)
 docs/       figures

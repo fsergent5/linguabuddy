@@ -110,11 +110,10 @@ def suggest_spelling(word):
     return max(cands, key=lambda w: words[w]) if cands else None
 
 
-@lru_cache(maxsize=1)
 def _word_list_spanish():
-    """Spanish words from the hand-written lists (bilingual.py, vocab.py): never 'misspelled'."""
+    """Spanish words from the hand-written lists and your own word list: never 'misspelled'."""
     import bilingual
-    return set(bilingual.SPANISH_WORDS)
+    return bilingual.spanish_words()
 
 
 def check_spelling(tokens):

@@ -51,20 +51,7 @@ def is_english(text: str) -> bool:
     return hits >= 2 or (len(words) <= 3 and hits >= 1 and hits * 2 >= len(words))
 
 
-def _es_to_en(term: str):
-    gloss = bilingual.es_to_en(term)
-    if gloss:
-        return gloss
-    plain = _plain(term)
-    for en, lst in bilingual.EN2ES.items():                      # accent-insensitive
-        if any(_plain(bilingual.bare(e)) == plain for e in lst):
-            return en
-    for suf in ("es", "s"):                                      # simple plurals
-        if plain.endswith(suf) and len(plain) > 3:
-            g = _es_to_en(plain[: -len(suf)])
-            if g:
-                return g
-    return None
+_es_to_en = bilingual.es_to_en
 
 
 def answer(message: str):

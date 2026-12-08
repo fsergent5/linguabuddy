@@ -11,6 +11,7 @@ It is a teaching aid, not a dictionary: no inflection, one or two Spanish words 
 
 import re
 
+import userwords
 import vocab
 
 # english | spanish   (nouns carry their article, verbs are infinitives)
@@ -82,11 +83,7 @@ building|el edificio;bridge|el puente;road|el camino;village|el pueblo;island|la
 _ARTICLE = re.compile(r"^(el|la|los|las)\s+")
 
 
-def normalize_en(s: str) -> str:
-    """lowercase, trim, drop punctuation and a leading 'to ', 'the ', 'a ', 'an '."""
-    s = re.sub(r"[^\w\s'-]", " ", s.lower())
-    s = re.sub(r"\s+", " ", s).strip()
-    return re.sub(r"^(to|the|a|an)\s+", "", s)
+normalize_en = userwords.normalize_en
 
 
 def bare(es: str) -> str:
@@ -123,21 +120,26 @@ SPANISH_WORDS = {w for lst in EN2ES.values() for es in lst for w in bare(es).low
 def translate(english: str):
     """Spanish entries (with article) for an English word or phrase; [] if unknown."""
     key = normalize_en(english)
-    if key in EN2ES:
-        return list(EN2ES[key])
-    # simple plural: dogs -> dog, boxes -> box
-    for suf in ("es", "s"):
-        if key.endswith(suf) and key[: -len(suf)] in EN2ES:
-            return list(EN2ES[key[: -len(suf)]])
+    mine = userwords.load()["en2es"]
+    for k in [key] + [key[: -len(suf)] for suf in ("es", "s") if key.endswith(suf)]:
+        found = list(mine.get(k, [])) + [e for e in EN2ES.get(k, []) if e not in mine.get(k, [])]
+        if found:
+            return found
     return []
 
 
 def is_verb(english: str) -> bool:
-    return normalize_en(english) in VERB_KEYS
+    key = normalize_en(english)
+    return key in VERB_KEYS or any(
+        r["en"].lower().startswith("to ") and normalize_en(r["en"].split("/")[0]) == key
+        for r in userwords.load()["rows"])
 
 
 def example_for(spanish: str):
-    """Example sentence from vocab.py if the word is there."""
+    """Example sentence from your word list or vocab.py, if the word is there."""
+    ex = userwords.load()["examples"].get(userwords.plain(bare(spanish)))
+    if ex:
+        return ex
     for theme in list(vocab.THEMES.values()) + [vocab.GENERAL]:
         for es, _, ex in theme["words"]:
             if es == spanish or bare(es) == bare(spanish):
@@ -146,9 +148,27 @@ def example_for(spanish: str):
 
 
 def es_to_en(spanish: str):
-    """English gloss for a Spanish word (first match in the list), or None."""
-    target = spanish.lower().strip()
-    for en, lst in EN2ES.items():
-        if any(bare(es).lower() == target for es in lst):
-            return en
+    """English gloss for a Spanish word (your list first, then the built-in one), or None.
+    Accent-insensitive; also tries simple plurals (estudiantes -> estudiante)."""
+    target = userwords.plain(bare(spanish)).strip()
+    mine = userwords.load()["es2en"]
+    for t in [target] + [target[: -len(suf)] for suf in ("es", "s") if target.endswith(suf) and len(target) > 3]:
+        if t in mine:
+            return mine[t]
+        for en, lst in EN2ES.items():
+            if any(userwords.plain(bare(e)) == t for e in lst):
+                return en
     return None
+
+
+_union = {"src": None, "words": None}
+
+
+def spanish_words() -> set:
+    """Every Spanish word the chatbot knows from its hand-written lists and your word list."""
+    mine = userwords.load()["spanish"]
+    if not mine:
+        return SPANISH_WORDS
+    if _union["src"] is not mine:
+        _union.update(src=mine, words=SPANISH_WORDS | mine)
+    return _union["words"]

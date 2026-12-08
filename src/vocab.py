@@ -13,6 +13,7 @@ import datetime
 import unicodedata
 
 import custom_topics
+import userwords
 
 # (spanish, english, example sentence)
 THEMES = {
@@ -223,9 +224,18 @@ def suggest(message: str = "", n: int = 4, today=None) -> dict:
     else:
         theme = detect_theme(message)
         block = THEMES[theme] if theme else GENERAL
+        mine = userwords.load()
+        plain_msg = _plain(message)
+        named = [t for k, t in mine["themes"].items() if k and k in plain_msg]
+        if named or (theme is None and mine["rows"]):      # your own words
+            rows = named[0]["rows"] if named else mine["rows"]
+            label = named[0]["name"] if named else None
+            theme = "mine"
+            block = {"label": {"en": label or "My words", "es": label or "Mis palabras"},
+                     "words": [(r["es"], r["en"], r["example"]) for r in rows]}
     used = _tokens(message)
     pool = [w for w in block["words"] if not set(_plain(w[0]).split()) <= used]
-    if theme is None and not message.strip():
+    if theme in (None, "mine") and not message.strip():
         seed = (today or datetime.date.today()).toordinal()   # word set of the day
     else:
         seed = sum(map(ord, message))
