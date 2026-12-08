@@ -97,8 +97,29 @@ def _edits1(w):
     return out
 
 
-@lru_cache(maxsize=50000)
+_plain_cache = {"src": None, "map": {}}
+
+
+def _accent_map():
+    """accent-less form -> accented form, for the hand-written word lists and your own list."""
+    src = _word_list_spanish()
+    if _plain_cache["src"] is not src:
+        m = {}
+        for w in src:
+            if strip_accents(w) != w:
+                m.setdefault(strip_accents(w), w)
+        _plain_cache.update(src=src, map=m)
+    return _plain_cache["map"]
+
+
 def suggest_spelling(word):
+    """Best correction for an unknown lowercase word, or None (word lists first, then the corpus lexicon)."""
+    own = _accent_map().get(word)
+    return own if own and own != word else _suggest_from_corpus(word)
+
+
+@lru_cache(maxsize=50000)
+def _suggest_from_corpus(word):
     """Best correction for an unknown lowercase word, or None."""
     words = lexicon()["words"]
     # same letters, different accents (e.g. alla -> allá, rapido -> rápido)

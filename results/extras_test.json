@@ -3,7 +3,7 @@
  "n_sentences": 6268,
  "standalone": {
   "spelling": {
-   "edits": 852,
+   "edits": 851,
    "correct": 314,
    "precision": 0.369,
    "sample_wrong": [
@@ -77,21 +77,21 @@
  },
  "learned_plus_extras": {
   "tp": 1581,
-  "fp": 2355,
+  "fp": 2354,
   "fn": 7537,
-  "precision": 0.4017,
+  "precision": 0.4018,
   "recall": 0.1734,
   "f0.5": 0.318,
   "ci95": [
    0.3054,
-   0.3313
+   0.3314
   ]
  },
  "paired_gain": {
-  "mean": 0.0309,
+  "mean": 0.031,
   "ci95": [
-   0.0244,
-   0.0378
+   0.0245,
+   0.0379
   ]
  }
 }

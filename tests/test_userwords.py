@@ -12,8 +12,8 @@ from extras import check_spelling  # noqa: E402
 
 def test_shipped_word_list_loads():
     d = userwords.load()
-    assert len(d["rows"]) > 150
-    assert bilingual.translate("to achieve") == ["lograr"]
+    assert len(d["rows"]) > 1000
+    assert "lograr" in bilingual.translate("to achieve")
     assert bilingual.es_to_en("éxito") == "success"
 
 
@@ -45,3 +45,10 @@ def test_import_tool(tmp_path):
     import_words.main()
     rows = userwords.parse(out.read_text(encoding="utf-8"))
     assert [(r["es"], r["en"], r["theme"]) for r in rows] == [("el perro", "dog", "pets"), ("el gato", "cat", "pets")]
+
+
+def test_accents_are_restored_for_words_from_the_word_lists():
+    from chatbot import LinguaBuddy
+    bot = LinguaBuddy(use_llm=False)
+    assert bot.respond("Vi un tiburon en la playa.")["corrected"] == "Vi un tiburón en la playa."
+    assert bot.respond("Mi abogado vive aqui.")["corrected"] == "Mi abogado vive aquí."

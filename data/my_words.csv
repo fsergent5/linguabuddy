@@ -191,3 +191,857 @@ la dieta,diet,Estoy a dieta.,food
 vegetariano,vegetarian,Mi hermana es vegetariana.,food
 el sabor,flavor,Me gusta el sabor del limón.,food
 la sobremesa,after-meal conversation,Nos quedamos de sobremesa.,food
+abrazar,to hug,,verbs
+acompañar,to accompany,,verbs
+aconsejar,to advise,,verbs
+acostumbrarse a,to get used to,,verbs
+actuar,to act,,verbs
+adivinar,to guess,,verbs
+admirar,to admire,,verbs
+agarrar,to grab,,verbs
+agradecer,to thank / to be grateful,,verbs
+alcanzar,to reach,,verbs
+almorzar,to have lunch,,verbs
+anunciar,to announce,,verbs
+apagar,to turn off,,verbs
+aprovechar,to take advantage of,,verbs
+arreglar,to fix / to arrange,,verbs
+arrepentirse,to regret,,verbs
+asistir a,to attend,,verbs
+atender,to attend to / to serve,,verbs
+atreverse a,to dare to,,verbs
+averiguar,to find out,,verbs
+bajar,to go down / to download,,verbs
+besar,to kiss,,verbs
+borrar,to erase,,verbs
+burlarse de,to make fun of,,verbs
+caber,to fit,,verbs
+calentar,to heat,,verbs
+casarse,to get married,,verbs
+celebrar,to celebrate,,verbs
+cenar,to have dinner,,verbs
+colgar,to hang,,verbs
+competir,to compete,,verbs
+comprometerse,to commit oneself,,verbs
+conducir,to drive,,verbs
+construir,to build,,verbs
+contar,to tell / to count,,verbs
+contestar,to answer,,verbs
+convertir,to convert,,verbs
+corregir,to correct,,verbs
+costar,to cost,,verbs
+creer,to believe,,verbs
+cruzar,to cross,,verbs
+cumplir,to fulfill / to turn (age),,verbs
+decorar,to decorate,,verbs
+defender,to defend,,verbs
+demostrar,to demonstrate,,verbs
+depender de,to depend on,,verbs
+describir,to describe,,verbs
+descubrir,to discover,,verbs
+desear,to wish / to want,,verbs
+despedirse de,to say goodbye to,,verbs
+destruir,to destroy,,verbs
+detener,to stop / to detain,,verbs
+devolver,to return (something),,verbs
+dibujar,to draw,,verbs
+dirigir,to direct / to lead,,verbs
+disculparse,to apologize,,verbs
+disfrutar,to enjoy,,verbs
+doler,to hurt,,verbs
+dudar,to doubt,,verbs
+educar,to educate / to raise,,verbs
+emigrar,to emigrate,,verbs
+empujar,to push,,verbs
+encantar,to love (be delighted by),,verbs
+encender,to turn on / to light,,verbs
+enfermarse,to get sick,,verbs
+enfrentar,to face,,verbs
+engañar,to deceive / to cheat,,verbs
+enojarse,to get angry,,verbs
+enseñar,to teach / to show,,verbs
+entrar,to enter,,verbs
+entrenar,to train,,verbs
+equivocarse,to make a mistake,,verbs
+escoger,to choose,,verbs
+esconder,to hide,,verbs
+esperar,to wait / to hope,,verbs
+esquiar,to ski,,verbs
+establecer,to establish,,verbs
+explicar,to explain,,verbs
+expresar,to express,,verbs
+fallar,to fail / to miss,,verbs
+felicitar,to congratulate,,verbs
+firmar,to sign,,verbs
+funcionar,to work (function),,verbs
+ganar,to win / to earn,,verbs
+golpear,to hit,,verbs
+grabar,to record,,verbs
+guardar,to keep / to save / to put away,,verbs
+gritar,to shout,,verbs
+heredar,to inherit,,verbs
+huir,to flee,,verbs
+imaginar,to imagine,,verbs
+importar,to matter / to import,,verbs
+impedir,to prevent,,verbs
+incluir,to include,,verbs
+influir,to influence,,verbs
+informar,to inform,,verbs
+insistir,to insist,,verbs
+intentar,to try / to attempt,,verbs
+interesar,to interest,,verbs
+invitar,to invite,,verbs
+jubilarse,to retire,,verbs
+juzgar,to judge,,verbs
+lamentar,to regret / to be sorry,,verbs
+lastimar,to hurt / to injure,,verbs
+lavar,to wash,,verbs
+levantar,to lift / to raise,,verbs
+limitar,to limit,,verbs
+llenar,to fill,,verbs
+llevar,to take / to carry / to wear,,verbs
+luchar,to fight / to struggle,,verbs
+mandar,to send / to order,,verbs
+marcar,to mark / to dial / to score,,verbs
+mencionar,to mention,,verbs
+merecer,to deserve,,verbs
+meter,to put in,,verbs
+montar,to ride / to set up,,verbs
+morir,to die,,verbs
+mostrar,to show,,verbs
+mover,to move,,verbs
+nacer,to be born,,verbs
+negar,to deny,,verbs
+notar,to notice,,verbs
+obedecer,to obey,,verbs
+obligar,to force / to oblige,,verbs
+obtener,to obtain,,verbs
+ocurrir,to occur / to happen,,verbs
+odiar,to hate,,verbs
+oler,to smell,,verbs
+opinar,to think / to give an opinion,,verbs
+organizar,to organize,,verbs
+parar,to stop,,verbs
+participar,to participate,,verbs
+pasear,to go for a walk,,verbs
+pedir,to ask for / to order,,verbs
+pegar,to hit / to stick,,verbs
+pelear,to fight,,verbs
+perdonar,to forgive,,verbs
+permanecer,to remain,,verbs
+pertenecer,to belong,,verbs
+pesar,to weigh,,verbs
+pintar,to paint,,verbs
+planear,to plan,,verbs
+presentar,to introduce / to present,,verbs
+prestar,to lend,,verbs
+producir,to produce,,verbs
+prohibir,to forbid,,verbs
+proteger,to protect,,verbs
+publicar,to publish,,verbs
+quedar,to remain / to be left / to meet up,,verbs
+quemar,to burn,,verbs
+quitar,to remove / to take away,,verbs
+realizar,to carry out / to achieve,,verbs
+recibir,to receive,,verbs
+reconocer,to recognize,,verbs
+recoger,to pick up,,verbs
+reducir,to reduce,,verbs
+regalar,to give (a gift),,verbs
+regresar,to return / to go back,,verbs
+reír,to laugh,,verbs
+repetir,to repeat,,verbs
+resolver,to solve,,verbs
+respetar,to respect,,verbs
+reunirse,to meet / to get together,,verbs
+robar,to steal,,verbs
+romper,to break,,verbs
+saludar,to greet,,verbs
+salvar,to save (rescue),,verbs
+secar,to dry,,verbs
+sentarse,to sit down,,verbs
+sentir,to feel / to be sorry,,verbs
+separar,to separate,,verbs
+servir,to serve / to be useful,,verbs
+significar,to mean,,verbs
+sobrevivir,to survive,,verbs
+soñar con,to dream about,,verbs
+sonar,to sound / to ring,,verbs
+sonreír,to smile,,verbs
+soportar,to bear / to tolerate,,verbs
+subir,to go up / to upload,,verbs
+sufrir,to suffer,,verbs
+superar,to overcome,,verbs
+suponer,to suppose,,verbs
+temer,to fear,,verbs
+tirar,to throw,,verbs
+tocar,to touch / to play (an instrument),,verbs
+traducir,to translate,,verbs
+vencer,to defeat,,verbs
+votar,to vote,,verbs
+el abogado,lawyer,,jobs
+el albañil,construction worker,,jobs
+el arquitecto,architect,,jobs
+el artista,artist,,jobs
+el bombero,firefighter,,jobs
+el cajero,cashier,,jobs
+el camarero,waiter,,jobs
+el carpintero,carpenter,,jobs
+el cocinero,cook / chef,,jobs
+el conductor,driver,,jobs
+el dentista,dentist,,jobs
+el electricista,electrician,,jobs
+el enfermero,nurse,,jobs
+el escritor,writer,,jobs
+el fontanero,plumber,,jobs
+el ingeniero,engineer,,jobs
+el jefe,boss,,jobs
+el juez,judge,,jobs
+el maestro,teacher (school),,jobs
+el mecánico,mechanic,,jobs
+el obrero,worker / laborer,,jobs
+el panadero,baker,,jobs
+el periodista,journalist,,jobs
+el piloto,pilot,,jobs
+el policía,police officer,,jobs
+el programador,programmer,,jobs
+el secretario,secretary,,jobs
+el soldado,soldier,,jobs
+el vendedor,salesperson,,jobs
+el veterinario,veterinarian,,jobs
+el abuelo,grandfather,,family
+la nieta,granddaughter,,family
+el nieto,grandson,,family
+el sobrino,nephew,,family
+la sobrina,niece,,family
+el yerno,son-in-law,,family
+la nuera,daughter-in-law,,family
+el suegro,father-in-law,,family
+el cuñado,brother-in-law,,family
+la madrina,godmother,,family
+el padrino,godfather,,family
+el hijo único,only child,,family
+los gemelos,twins,,family
+el esposo,husband,,family
+la pareja,couple / partner,,family
+el viudo,widower,,family
+el huérfano,orphan,,family
+el antepasado,ancestor,,family
+la generación,generation,,family
+el apellido,last name,,family
+el matemático,mathematician,,school
+la asignatura,school subject,,school
+la biología,biology,,school
+la química,chemistry,,school
+la física,physics,,school
+la historia,history / story,,school
+la geografía,geography,,school
+la literatura,literature,,school
+la filosofía,philosophy,,school
+la economía,economics,,school
+la psicología,psychology,,school
+las matemáticas,mathematics,,school
+el idioma,language,,school
+el examen final,final exam,,school
+el diploma,diploma,,school
+el campus,campus,,school
+el pupitre,desk (school),,school
+la pizarra,whiteboard / blackboard,,school
+el cuaderno,notebook,,school
+el bolígrafo,pen,,school
+la mochila,backpack,,school
+la regla,ruler / rule,,school
+la goma,eraser / rubber,,school
+el estudiante universitario,college student,,school
+la cabeza,head,,body
+el cuello,neck,,body
+el hombro,shoulder,,body
+el codo,elbow,,body
+la muñeca,wrist / doll,,body
+el pecho,chest,,body
+la cintura,waist,,body
+la cadera,hip,,body
+la rodilla,knee,,body
+el tobillo,ankle,,body
+el talón,heel,,body
+la uña,fingernail,,body
+la piel,skin,,body
+el cerebro,brain,,body
+el pulmón,lung,,body
+el hígado,liver,,body
+la sangre,blood,,body
+la lengua,tongue / language,,body
+el labio,lip,,body
+la ceja,eyebrow,,body
+la frente,forehead,,body
+la mejilla,cheek,,body
+la barbilla,chin,,body
+la barba,beard,,body
+el bigote,mustache,,body
+la columna vertebral,spine,,body
+el músculo,muscle,,body
+la corbata,tie,,clothes
+la falda,skirt,,clothes
+la blusa,blouse,,clothes
+el suéter,sweater,,clothes
+la sudadera,sweatshirt,,clothes
+los vaqueros,jeans,,clothes
+la bufanda,scarf,,clothes
+los guantes,gloves,,clothes
+el cinturón,belt,,clothes
+las botas,boots,,clothes
+las sandalias,sandals,,clothes
+los tenis,sneakers,,clothes
+el traje,suit,,clothes
+el traje de baño,swimsuit,,clothes
+la ropa interior,underwear,,clothes
+el pijama,pajamas,,clothes
+el bolso,purse / handbag,,clothes
+la cartera,wallet,,clothes
+el anillo,ring,,clothes
+el collar,necklace,,clothes
+los aretes,earrings,,clothes
+el reloj de pulsera,wristwatch,,clothes
+las gafas,glasses,,clothes
+el paraguas,umbrella,,clothes
+el maquillaje,makeup,,clothes
+el perfume,perfume,,clothes
+la talla,size (clothing),,clothes
+el probador,fitting room,,clothes
+el descuento,discount,,shopping
+la rebaja,sale / reduction,,shopping
+el efectivo,cash,,shopping
+la tarjeta de crédito,credit card,,shopping
+el cajero automático,ATM,,shopping
+la caja,cash register / box,,shopping
+el carrito,cart,,shopping
+la bolsa,bag,,shopping
+el mostrador,counter,,shopping
+el escaparate,shop window,,shopping
+la marca,brand,,shopping
+el comprador,buyer,,shopping
+el vendedor ambulante,street vendor,,shopping
+el mercadillo,flea market,,shopping
+la garantía,warranty,,shopping
+el pedido,order,,shopping
+el envío,shipping,,shopping
+la entrega,delivery,,shopping
+la devolución,return / refund,,shopping
+el desayuno,breakfast,,food
+la merienda,snack,,food
+el almuerzo,lunch,,food
+la cena,dinner,,food
+el pescado,fish (food),,food
+el marisco,seafood,,food
+el cerdo,pork / pig,,food
+la ternera,veal / beef,,food
+el jamón,ham,,food
+la salchicha,sausage,,food
+la sopa,soup,,food
+el caldo,broth,,food
+la tortilla,omelet / tortilla,,food
+la harina,flour,,food
+el aceite,oil,,food
+el vinagre,vinegar,,food
+la pimienta,pepper,,food
+el ajo,garlic,,food
+la zanahoria,carrot,,food
+la lechuga,lettuce,,food
+el pepino,cucumber,,food
+el maíz,corn,,food
+los guisantes,peas,,food
+las lentejas,lentils,,food
+el champiñón,mushroom,,food
+la fresa,strawberry,,food
+la uva,grape,,food
+la sandía,watermelon,,food
+el limón,lemon,,food
+la piña,pineapple,,food
+el durazno,peach,,food
+la pera,pear,,food
+el helado,ice cream,,food
+el chocolate,chocolate,,food
+el pan tostado,toast,,food
+el yogur,yogurt,,food
+el cereal,cereal,,food
+el refresco,soft drink,,food
+el zumo,juice (Spain),,food
+la bebida,drink,,food
+la cuchara,spoon,,food
+el tenedor,fork,,food
+el cuchillo,knife,,food
+el vaso,glass,,food
+la taza,cup,,food
+la servilleta,napkin,,food
+la sartén,frying pan,,food
+la olla,pot,,food
+el horno,oven,,food
+la estufa,stove,,food
+el sofá,sofa,,home
+la alfombra,rug,,home
+la cortina,curtain,,home
+la lámpara,lamp,,home
+el espejo,mirror,,home
+la almohada,pillow,,home
+la manta,blanket,,home
+la sábana,sheet (bed),,home
+el armario,closet / cupboard,,home
+el estante,shelf,,home
+el cajón,drawer,,home
+la cocina,kitchen / stove,,home
+el comedor,dining room,,home
+la sala,living room,,home
+el pasillo,hallway,,home
+el sótano,basement,,home
+el desván,attic,,home
+el garaje,garage,,home
+el patio,yard / patio,,home
+la cerca,fence,,home
+el grifo,faucet,,home
+la ducha,shower,,home
+el inodoro,toilet,,home
+el lavabo,sink,,home
+la bañera,bathtub,,home
+la toalla,towel,,home
+el jabón,soap,,home
+el champú,shampoo,,home
+el cepillo,brush,,home
+el enchufe,outlet,,home
+el interruptor,switch,,home
+la bombilla,light bulb,,home
+la nevera,fridge,,home
+el microondas,microwave,,home
+el lavaplatos,dishwasher,,home
+la escoba,broom,,home
+el aspirador,vacuum cleaner,,home
+el cubo,bucket,,home
+el vecindario,neighborhood,,city
+el rascacielos,skyscraper,,city
+el puente,bridge,,city
+el camino,road / path,,city
+la carretera,highway,,city
+la autopista,freeway,,city
+el cruce,intersection,,city
+la acera,sidewalk,,city
+el estacionamiento,parking lot,,city
+el aparcamiento,parking (Spain),,city
+la gasolinera,gas station,,city
+el taller,workshop / garage,,city
+la panadería,bakery,,city
+la carnicería,butcher shop,,city
+la pescadería,fish market,,city
+la librería,bookstore,,city
+la biblioteca,library,,city
+la zapatería,shoe store,,city
+la peluquería,hair salon,,city
+la lavandería,laundromat,,city
+el correo,mail / post office,,city
+el banco,bank / bench,,city
+el museo,museum,,city
+el teatro,theater,,city
+el cine,cinema,,city
+la iglesia,church,,city
+el cementerio,cemetery,,city
+el estadio,stadium,,city
+la estación,station / season,,city
+el aeropuerto,airport,,city
+el puerto,port,,city
+el metro,subway,,city
+el tranvía,tram,,city
+el autobús,bus,,transport
+el camión,truck / bus (Mexico),,transport
+la moto,motorcycle,,transport
+la bicicleta,bicycle,,transport
+el taxi,taxi,,transport
+el tren,train,,transport
+el avión,airplane,,transport
+el barco,boat,,transport
+el billete,ticket (Spain),,transport
+el andén,platform,,transport
+el pasajero,passenger,,transport
+el atasco,traffic jam,,transport
+el accidente,accident,,transport
+el carnet de conducir,driver's license,,transport
+la multa,fine / ticket,,transport
+el peaje,toll,,transport
+el casco,helmet,,transport
+el motor,engine,,transport
+la rueda,wheel,,transport
+el freno,brake,,transport
+el volante,steering wheel,,transport
+el tanque,tank,,transport
+la gasolina,gasoline,,transport
+el perro,dog,,animals
+el gato,cat,,animals
+la gallina,hen,,animals
+el gallo,rooster,,animals
+la oveja,sheep,,animals
+la cabra,goat,,animals
+el burro,donkey,,animals
+el toro,bull,,animals
+el conejo,rabbit,,animals
+el ratón,mouse,,animals
+la rata,rat,,animals
+el zorro,fox,,animals
+el lobo,wolf,,animals
+el oso,bear,,animals
+el ciervo,deer,,animals
+el venado,deer,,animals
+el tigre,tiger,,animals
+la jirafa,giraffe,,animals
+el elefante,elephant,,animals
+el mono,monkey,,animals
+la ballena,whale,,animals
+el delfín,dolphin,,animals
+el tiburón,shark,,animals
+la tortuga,turtle,,animals
+la rana,frog,,animals
+la serpiente,snake,,animals
+el cocodrilo,crocodile,,animals
+el águila,eagle,,animals
+la paloma,dove / pigeon,,animals
+el loro,parrot,,animals
+el búho,owl,,animals
+la mariposa,butterfly,,animals
+la abeja,bee,,animals
+la hormiga,ant,,animals
+la mosca,fly,,animals
+el mosquito,mosquito,,animals
+la araña,spider,,animals
+el gusano,worm,,animals
+el pez,fish (live),,animals
+la ardilla,squirrel,,animals
+el murciélago,bat,,animals
+el árbol,tree,,nature
+la hoja,leaf / sheet,,nature
+la rama,branch,,nature
+la raíz,root,,nature
+la flor,flower,,nature
+la hierba,grass,,nature
+el césped,lawn,,nature
+la roca,rock,,nature
+la piedra,stone,,nature
+la arena,sand,,nature
+la colina,hill,,nature
+el valle,valley,,nature
+el volcán,volcano,,nature
+la cueva,cave,,nature
+el lago,lake,,nature
+el arroyo,stream,,nature
+la cascada,waterfall,,nature
+la isla,island,,nature
+la orilla,shore / bank,,nature
+la ola,wave,,nature
+el océano,ocean,,nature
+la nube,cloud,,nature
+el viento,wind,,nature
+la niebla,fog,,nature
+el trueno,thunder,,nature
+el relámpago,lightning,,nature
+el rayo,ray / lightning bolt,,nature
+el arcoíris,rainbow,,nature
+la estrella,star,,nature
+el planeta,planet,,nature
+la luna,moon,,nature
+el sol,sun,,nature
+el cielo,sky,,nature
+el amanecer,sunrise,,nature
+el atardecer,sunset,,nature
+el invierno,winter,,nature
+la primavera,spring,,nature
+el verano,summer,,nature
+el otoño,autumn,,nature
+el hielo,ice,,nature
+la helada,frost,,nature
+el granizo,hail,,nature
+la brisa,breeze,,nature
+el ordenador,computer (Spain),,tech
+el portátil,laptop,,tech
+la tableta,tablet,,tech
+el teclado,keyboard,,tech
+el archivo,file,,tech
+la carpeta,folder,,tech
+la página web,web page,,tech
+el sitio web,website,,tech
+el correo electrónico,email,,tech
+el mensaje,message,,tech
+la llamada,call,,tech
+la videollamada,video call,,tech
+el altavoz,speaker,,tech
+los auriculares,headphones,,tech
+el cargador,charger,,tech
+la batería,battery,,tech
+el cable,cable,,tech
+la red,network / net,,tech
+el wifi,Wi-Fi,,tech
+el usuario,user,,tech
+la configuración,settings,,tech
+la actualización,update,,tech
+la copia de seguridad,backup,,tech
+la inteligencia artificial,artificial intelligence,,tech
+el videojuego,video game,,tech
+la cámara,camera,,tech
+la foto,photo,,tech
+el vídeo,video,,tech
+el deporte,sport,,sports
+el equipo,team / equipment,,sports
+el partido,match,,sports
+el jugador,player,,sports
+el entrenador,coach,,sports
+el árbitro,referee,,sports
+el campeón,champion,,sports
+el campeonato,championship,,sports
+el gol,goal,,sports
+la pelota,ball,,sports
+el balón,ball (soccer),,sports
+la cancha,court / field,,sports
+la natación,swimming,,sports
+el ciclismo,cycling,,sports
+el senderismo,hiking,,sports
+la pesca,fishing,,sports
+la caza,hunting,,sports
+el ajedrez,chess,,hobbies
+la pintura,painting,,hobbies
+el dibujo,drawing,,hobbies
+la fotografía,photography,,hobbies
+la jardinería,gardening,,hobbies
+el coleccionismo,collecting,,hobbies
+el concierto,concert,,hobbies
+la entrada,ticket / entrance,,hobbies
+la obra de teatro,play,,hobbies
+la exposición,exhibition,,hobbies
+la alegría,joy,,emotions
+la tristeza,sadness,,emotions
+la rabia,anger,,emotions
+el enojo,anger,,emotions
+la vergüenza,shame / embarrassment,,emotions
+los celos,jealousy,,emotions
+la envidia,envy,,emotions
+el orgullo,pride,,emotions
+la esperanza,hope,,emotions
+la confianza,trust / confidence,,emotions
+la soledad,loneliness,,emotions
+la ansiedad,anxiety,,emotions
+el estrés,stress,,emotions
+la sorpresa,surprise,,emotions
+la nostalgia,nostalgia,,emotions
+la paciencia,patience,,emotions
+la felicidad,happiness,,emotions
+el cariño,affection,,emotions
+el respeto,respect,,emotions
+la sonrisa,smile,,emotions
+la lágrima,tear,,emotions
+el sueño,dream / sleepiness,,emotions
+el recuerdo,memory / souvenir,,emotions
+el deseo,wish / desire,,emotions
+la libertad,freedom,,society
+la justicia,justice,,society
+la paz,peace,,society
+la guerra,war,,society
+el gobierno,government,,society
+el presidente,president,,society
+el alcalde,mayor,,society
+la ley,law,,society
+el derecho,right / law,,society
+el voto,vote,,society
+las elecciones,elections,,society
+el partido político,political party,,society
+la sociedad,society,,society
+la cultura,culture,,society
+la tradición,tradition,,society
+la religión,religion,,society
+el impuesto,tax,,society
+el salario,salary,,society
+el desempleo,unemployment,,society
+la pobreza,poverty,,society
+la riqueza,wealth,,society
+la desigualdad,inequality,,society
+la inmigración,immigration,,society
+el medio de comunicación,media outlet,,society
+la noticia,news item,,society
+el periódico,newspaper,,society
+la revista,magazine,,society
+la entrevista,interview,,society
+la encuesta,survey,,society
+el hospital,hospital,,health
+la clínica,clinic,,health
+la ambulancia,ambulance,,health
+la urgencia,emergency,,health
+la receta médica,prescription,,health
+la pastilla,pill,,health
+la vacuna,vaccine,,health
+la tos,cough,,health
+el catarro,cold,,health
+la gripe,flu,,health
+el mareo,dizziness,,health
+la náusea,nausea,,health
+la infección,infection,,health
+la cirugía,surgery,,health
+la radiografía,X-ray,,health
+la tirita,bandage,,health
+la enfermedad,illness,,health
+el paciente,patient,,health
+la dieta equilibrada,balanced diet,,health
+el ejercicio,exercise,,health
+abierto,open / open-minded,,adjectives
+cerrado,closed,,adjectives
+agradable,pleasant,,adjectives
+alegre,cheerful,,adjectives
+amargo,bitter,,adjectives
+ancho,wide,,adjectives
+estrecho,narrow,,adjectives
+antiguo,ancient / old,,adjectives
+moderno,modern,,adjectives
+atento,attentive,,adjectives
+brillante,bright / brilliant,,adjectives
+oscuro,dark,,adjectives
+claro,clear / light,,adjectives
+callado,quiet (person),,adjectives
+cercano,close / nearby,,adjectives
+lejano,distant,,adjectives
+cortés,polite,,adjectives
+curioso,curious,,adjectives
+delgado,thin,,adjectives
+gordo,fat,,adjectives
+desconocido,unknown,,adjectives
+despacio,slow / slowly,,adjectives
+distinto,different,,adjectives
+dulce,sweet,,adjectives
+salado,salty,,adjectives
+eléctrico,electric,,adjectives
+enorme,enormous,,adjectives
+espectacular,spectacular,,adjectives
+extraño,strange,,adjectives
+feliz,happy,,adjectives
+flexible,flexible,,adjectives
+fresco,fresh / cool,,adjectives
+gracioso,funny,,adjectives
+honesto,honest,,adjectives
+húmedo,damp,,adjectives
+seco,dry,,adjectives
+ilusionado,excited / hopeful,,adjectives
+imposible,impossible,,adjectives
+increíble,incredible,,adjectives
+independiente,independent,,adjectives
+inteligente,intelligent,,adjectives
+listo,smart / ready,,adjectives
+largo,long,,adjectives
+ligero,light (weight),,adjectives
+pesado,heavy / annoying,,adjectives
+lleno,full,,adjectives
+mareado,dizzy,,adjectives
+mayor,older / greater,,adjectives
+menor,younger / lesser,,adjectives
+mejor,better,,adjectives
+peor,worse,,adjectives
+mismo,same,,adjectives
+natural,natural,,adjectives
+necesario,necessary,,adjectives
+nervioso,nervous,,adjectives
+obvio,obvious,,adjectives
+ordenado,tidy,,adjectives
+desordenado,messy,,adjectives
+parecido,similar,,adjectives
+perdido,lost,,adjectives
+perfecto,perfect,,adjectives
+pobre,poor,,adjectives
+posible,possible,,adjectives
+preocupado,worried,,adjectives
+próximo,next,,adjectives
+público,public,,adjectives
+privado,private,,adjectives
+raro,rare / weird,,adjectives
+real,real,,adjectives
+rico,rich / tasty,,adjectives
+roto,broken,,adjectives
+sencillo,simple,,adjectives
+sensible,sensitive,,adjectives
+sorprendente,surprising,,adjectives
+sucio,dirty,,adjectives
+tacaño,stingy,,adjectives
+terrible,terrible,,adjectives
+tonto,silly / foolish,,adjectives
+típico,typical,,adjectives
+único,unique / only,,adjectives
+útil,useful,,adjectives
+inútil,useless,,adjectives
+valiente,brave,,adjectives
+varios,several,,adjectives
+vivo,alive / lively,,adjectives
+vacío,empty,,adjectives
+abajo,down / below,,adverbs
+arriba,up / above,,adverbs
+adelante,ahead / forward,,adverbs
+atrás,behind / back,,adverbs
+lejos,far,,adverbs
+dentro,inside,,adverbs
+fuera,outside,,adverbs
+alrededor,around,,adverbs
+afuera,outside,,adverbs
+anoche,last night,,adverbs
+anteayer,the day before yesterday,,adverbs
+mientras,while,,adverbs
+luego,then / later,,adverbs
+después,after / afterwards,,adverbs
+antes,before,,adverbs
+pronto,soon,,adverbs
+tarde,late,,adverbs
+temprano,early,,adverbs
+nunca,never,,adverbs
+jamás,never (ever),,adverbs
+siempre,always,,adverbs
+casi,almost,,adverbs
+demasiado,too much,,adverbs
+bastante,quite / enough,,adverbs
+tan,so,,adverbs
+tanto,so much,,adverbs
+solamente,only,,adverbs
+incluso,even / including,,adverbs
+realmente,really,,adverbs
+probablemente,probably,,adverbs
+seguramente,surely,,adverbs
+claramente,clearly,,adverbs
+rápidamente,quickly,,adverbs
+lentamente,slowly,,adverbs
+fácilmente,easily,,adverbs
+sin embargo,however,,connectors
+no obstante,nevertheless,,connectors
+por lo tanto,therefore,,connectors
+por eso,that's why,,connectors
+así que,so,,connectors
+puesto que,since / given that,,connectors
+porque,because,,connectors
+aunque,although,,connectors
+mientras que,whereas,,connectors
+en cambio,on the other hand,,connectors
+además,besides,,connectors
+también,also,,connectors
+tampoco,neither / either (negative),,connectors
+o sea,that is / I mean,,connectors
+es decir,that is to say,,connectors
+por ejemplo,for example,,connectors
+en primer lugar,first of all,,connectors
+en conclusión,in conclusion,,connectors
+a causa de,because of,,connectors
+gracias a,thanks to,,connectors
+debido a,due to,,connectors
+a menos que,unless,,connectors
+con tal de que,provided that,,connectors
+para que,so that,,connectors
+antes de,before,,connectors
+después de,after,,connectors
+hasta que,until,,connectors
+desde que,since,,connectors
+en vez de,instead of,,connectors
+a través de,through,,connectors
+acerca de,about,,connectors
+alrededor de,around / about,,connectors
+junto a,next to,,connectors
+enfrente de,in front of / across from,,connectors
+detrás de,behind,,connectors
+debajo de,under,,connectors
+encima de,on top of,,connectors
+entre,between / among,,connectors
+hacia,toward,,connectors
+según,according to,,connectors
+sin,without,,connectors

@@ -121,7 +121,7 @@ returns a `reply_en` field). The **English: on/off** button hides or shows the t
   Spanish/English `replies`, and optional `words` for the "Words to try" panel. The file ships
   with examples for ser vs. estar, preterite vs. imperfect and por vs. para. `goals` is a list
   of plain-English notes that is sent to the AI in LLM mode.
-* **Add lots of vocabulary** with `data/my_words.csv` (about 190 intermediate words ship with
+* **Add lots of vocabulary** with `data/my_words.csv` (about 1,000 intermediate words ship with
   it). One word per row: `spanish,english,example,theme` (nouns with their article, verbs as
   infinitives, example and theme optional). Save the file and send a message; no restart.
   Your words are used for translations ("how do you say…?"), the "Words to try" panel (name a

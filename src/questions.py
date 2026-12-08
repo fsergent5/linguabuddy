@@ -56,12 +56,14 @@ _es_to_en = bilingual.es_to_en
 
 def answer(message: str):
     """(spanish, english) answer to a word question, or None if the message is not one."""
-    plain = _plain(message).strip().rstrip("?!. ")
+    orig = message.strip().rstrip("?!. ")
+    plain = _plain(orig)
     for pattern, direction in PATTERNS:
         m = re.fullmatch(pattern, plain) or re.fullmatch(r".*?\b" + pattern, plain)
         if not m:
             continue
-        term = re.sub(r"^(el|la|los|las|un|una)\s+", "", _clean_term(m.group(1)))
+        raw = orig[m.start(1):m.end(1)] if len(orig) == len(plain) else m.group(1)   # keep the learner's accents
+        term = re.sub(r"^(el|la|los|las|un|una)\s+", "", _clean_term(raw), flags=re.I)
         if not term or len(term.split()) > 4:
             continue
         for d in (direction, "es" if direction == "en" else "en"):
