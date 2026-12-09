@@ -79,10 +79,10 @@ Verb endings run before the learned model (it would otherwise delete the pronoun
 | Test set (6,268 sentences) | P | R | F0.5 | 95% CI |
 |---|---|---|---|---|
 | Learned corrector | 0.398 | 0.136 | 0.287 | [0.275, 0.300] |
-| + extra checkers | 0.401 | 0.173 | **0.318** | [0.305, 0.331] |
+| + extra checkers | 0.404 | 0.175 | **0.320** | [0.307, 0.333] |
 
-Paired bootstrap gain: +0.031, 95% CI [0.024, 0.038]. Standalone exact-match precision per
-checker (test): spelling 0.37 (855 edits), nouns 0.48, adjectives 0.41, verbs 0.13 (16 edits).
+Paired bootstrap gain: +0.033, 95% CI [0.026, 0.040]. Standalone exact-match precision per
+checker (test): spelling 0.38 (862 edits), nouns 0.48, adjectives 0.41, verbs 0.13 (16 edits).
 These understate true precision because instructors corrected only some errors (e.g. a
 correct "los montañas" -> "las montañas" is scored wrong when they changed something else),
 and verb forms are often wrong only because the learner meant a past tense. The rules were
