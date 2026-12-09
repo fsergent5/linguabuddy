@@ -178,6 +178,14 @@ def offline_reply(message: str, corrected: str = None, known_words=None, gloss=N
         if any(_plain(k) in plain_low for k in keys):
             return es, en
 
+    # 6a. a single word the bot knows: say what it means and ask for a sentence
+    if gloss and 1 <= len(words) <= 2:
+        meaning = gloss(corrected.strip(" .!?¿¡"))
+        if meaning:
+            w = corrected.strip(" .!?¿¡")
+            return (f"«{w}» significa «{meaning}». ¡Buena palabra! Ahora escribe una frase completa con «{w}».",
+                    f"“{w}” means “{meaning}”. Good word! Now write a full sentence using “{w}”.")
+
     # 6. echo
     es, en = FALLBACKS[sum(map(ord, message)) % len(FALLBACKS)]
     return es.format(s=_snippet(corrected)), en.format(s=_snippet(corrected))
